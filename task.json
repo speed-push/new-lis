@@ -96,7 +96,7 @@
         "验证：npx prisma studio 查看数据是否正确填充"
       ],
       "dependencies": [5],
-      "passes": false
+      "passes": true
     },
     {
       "id": 7,

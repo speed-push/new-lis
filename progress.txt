@@ -110,6 +110,34 @@
 
 ---
 
+## 2026-02-23 - Task 6: 种子数据与迁移
+
+### What was done:
+- 安装 bcryptjs、@types/bcryptjs、tsx；在 package.json 配置 prisma.seed，在 prisma.config.ts 配置 migrations.seed（Prisma 7）
+- 编写 prisma/seed.ts：2 个系统用户（admin@lis.com/admin123、doctor@lis.com/doctor123，bcrypt 加密），11 个患者（中文姓名/性别/年龄），22 张检验单（关联患者、不同样本类型/检验项目/状态）
+- 安装 @prisma/adapter-better-sqlite3、better-sqlite3（Prisma 7 SQLite 必须用 adapter）；package.json 增加 pnpm.onlyBuiltDependencies: ["better-sqlite3"] 以便构建 native 模块
+- 执行 npx prisma migrate dev --name init；执行 npx prisma db seed 成功
+- 更新 src/lib/db.ts 使用 PrismaBetterSqlite3 adapter，与 seed 一致，保证应用运行时能连接数据库
+- 验证 pnpm run build 通过；可用 npx prisma studio 查看数据
+
+### Files changed:
+- package.json（prisma.seed、pnpm.onlyBuiltDependencies、依赖）
+- prisma.config.ts（migrations.seed）
+- prisma/seed.ts（新建）
+- prisma/migrations/（init 迁移）
+- src/lib/db.ts（adapter）
+- task.json（Task 6 passes 设为 true）
+
+### Testing:
+- npx prisma migrate dev、npx prisma db seed 成功
+- pnpm run build 成功
+
+### Notes:
+- Prisma 7 下 SQLite 必须传 adapter 给 PrismaClient；seed 与 db.ts 均使用 PrismaBetterSqlite3
+- 若新环境 better-sqlite3 未构建，需 pnpm install（已配置 onlyBuiltDependencies）或 pnpm rebuild better-sqlite3
+
+---
+
 ## Template for New Entries
 
 ```
