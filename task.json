@@ -77,7 +77,7 @@
         "验证 schema 语法正确：npx prisma validate"
       ],
       "dependencies": [3],
-      "passes": false
+      "passes": true
     },
     {
       "id": 6,

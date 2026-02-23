@@ -88,6 +88,28 @@
 
 ---
 
+## 2026-02-23 - Task 5: Prisma Schema 设计
+
+### What was done:
+- 在 prisma/schema.prisma 中定义 Patient 模型：id, name, age, gender, phone, createdAt, updatedAt；@@map("patients")
+- 定义 TestReport 模型：id, patientId(外键), sampleType, testItem, status, resultData?, doctorName, createdAt, updatedAt；Patient 一对多 TestReport，onDelete Cascade；@@map("test_reports")
+- 定义 User 模型：id, email @unique, name, password, role, createdAt, updatedAt；@@map("users")
+- 验证 npx prisma validate、npx prisma generate、pnpm run build 通过
+
+### Files changed:
+- prisma/schema.prisma
+- task.json（Task 5 passes 设为 true）
+
+### Testing:
+- npx prisma validate 通过
+- npx prisma generate 成功
+- pnpm run build 成功
+
+### Notes:
+- 迁移与种子数据在 Task 6 执行
+
+---
+
 ## Template for New Entries
 
 ```

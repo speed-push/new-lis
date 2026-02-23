@@ -1,8 +1,48 @@
-// Prisma Schema - 初始占位，Task 5 将补充完整模型
+// Prisma Schema - LIS 系统数据模型（Task 5）
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
+}
+
+model Patient {
+  id        Int          @id @default(autoincrement())
+  name      String
+  age       Int
+  gender    String       // male / female
+  phone     String
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  reports   TestReport[]
+
+  @@map("patients")
+}
+
+model TestReport {
+  id         Int      @id @default(autoincrement())
+  patientId  Int
+  patient    Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  sampleType String   // 血液 / 尿液 / 等
+  testItem   String   // 血常规 / 尿常规 / 等
+  status     String   // pending / in_progress / completed / abnormal
+  resultData String?  // 存 JSON
+  doctorName String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("test_reports")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  password  String   // 存 hash
+  role      String   // admin / doctor / lab_tech
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
 }
