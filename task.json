@@ -113,7 +113,7 @@
         "验证 TypeScript 编译通过"
       ],
       "dependencies": [4, 5],
-      "passes": false
+      "passes": true
     },
     {
       "id": 8,

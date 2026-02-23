@@ -138,6 +138,31 @@
 
 ---
 
+## 2026-02-23 - Task 7: Zod 校验 Schema
+
+### What was done:
+- 创建 src/lib/validations/patient.ts：createPatientSchema（name 必填、age 0–150、gender 枚举 male/female、phone 手机号正则）、updatePatientSchema（partial）、导出 CreatePatientInput / UpdatePatientInput
+- 创建 src/lib/validations/report.ts：createReportSchema（patientId 必填、sampleType 枚举、testItem 必填、doctorName 必填）、updateReportSchema（status、resultData 可选）、导出 CreateReportInput / UpdateReportInput
+- 创建 src/lib/validations/auth.ts：loginSchema（email + password）、导出 LoginInput
+- 创建 src/lib/validations/index.ts 统一导出所有 Schema 与推断类型
+- 样本类型枚举与 seed 一致：血液、尿液、分泌物、粪便、其他；Zod 4 下移除 enum 的 errorMap 以通过类型检查
+
+### Files changed:
+- src/lib/validations/patient.ts（新建）
+- src/lib/validations/report.ts（新建）
+- src/lib/validations/auth.ts（新建）
+- src/lib/validations/index.ts（新建）
+- task.json（Task 7 passes 设为 true）
+
+### Testing:
+- pnpm run build 成功，TypeScript 编译通过
+
+### Notes:
+- 后续 API 可从 @/lib/validations 导入 Schema 与类型
+- 手机号正则：^1[3-9]\d{9}$
+
+---
+
 ## Template for New Entries
 
 ```
