@@ -46,7 +46,7 @@
         "验证 Prisma 可以正常连接数据库"
       ],
       "dependencies": [1],
-      "passes": false
+      "passes": true
     },
     {
       "id": 4,

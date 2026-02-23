@@ -42,6 +42,29 @@
 
 ---
 
+## 2026-02-23 - Task 3: 数据库初始化
+
+### What was done:
+- 安装 Prisma 与 @prisma/client
+- 初始化 Prisma（SQLite），适配 Prisma 7：创建 prisma.config.ts 配置 DATABASE_URL，schema.prisma 仅保留 provider
+- 创建 src/lib/db.ts（Prisma Client 单例，防止热更新连接泄漏）
+- 配置 .env：DATABASE_URL="file:./dev.db"
+- 创建 .env.local.example 模板（DATABASE_URL、NEXTAUTH_*、MINIMAX_API_KEY 占位）
+- 安装 dotenv，在 prisma.config.ts 顶部 import "dotenv/config" 以便 CLI 读取 .env
+- 执行 npx prisma generate、npx prisma db push，验证连接与构建通过
+
+### Files changed:
+- prisma/schema.prisma, prisma.config.ts, .env, .env.local.example, src/lib/db.ts, package.json（+ dotenv）
+
+### Testing:
+- pnpm run build 成功；prisma db push 成功创建 dev.db
+
+### Notes:
+- Prisma 7 需在 prisma.config.ts 中配置 datasource.url，schema 中不再写 url
+- 下一任务：Task 4 项目通用配置（Zod、date-fns、utils、types）
+
+---
+
 ## Template for New Entries
 
 ```

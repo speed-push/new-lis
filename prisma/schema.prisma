@@ -1,0 +1,8 @@
+// Prisma Schema - 初始占位，Task 5 将补充完整模型
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
