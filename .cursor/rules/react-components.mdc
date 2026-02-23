@@ -1,0 +1,39 @@
+---
+description: React 组件与 Shadcn UI 开发规范
+globs: src/components/**/*.tsx
+alwaysApply: false
+---
+
+# React 组件规范
+
+## 组件结构
+- 使用函数组件 + Hooks，不使用 class 组件
+- Props 使用 interface 定义，命名为 `ComponentNameProps`
+- 导出方式：使用 named export，不使用 default export
+
+```typescript
+interface PatientTableProps {
+  patients: Patient[]
+  onRefresh: () => void
+}
+
+export function PatientTable({ patients, onRefresh }: PatientTableProps) {
+  // ...
+}
+```
+
+## Shadcn UI 使用
+- 从 `@/components/ui/xxx` 导入基础组件
+- 不要修改 `ui/` 目录下的组件源码，通过组合和 className 扩展
+- 表单使用 react-hook-form + Zod + Shadcn Form 组件
+
+## 样式
+- 优先使用 Tailwind CSS class
+- 使用 `cn()` 工具函数合并 class（来自 `@/lib/utils`）
+- 避免内联 style，除非是动态计算的值
+- 响应式设计：mobile-first，使用 `sm:` `md:` `lg:` 断点
+
+## 状态管理
+- 组件内状态用 useState/useReducer
+- 跨组件通信优先使用 React Context 或自定义事件
+- 服务端数据获取后需要客户端交互的，使用 fetch + useState 模式

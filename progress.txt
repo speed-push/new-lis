@@ -1,0 +1,41 @@
+# Progress Log
+
+---
+
+## 2026-02-23 - Task 1: 项目脚手架
+
+### What was done:
+- 确认项目已具备 Next.js 15 (App Router) + TypeScript + Tailwind CSS + src 目录
+- 确认 tsconfig.json 中路径别名 @/ 指向 src/
+- 确认 ESLint 已配置 (next/core-web-vitals, next/typescript)
+- 确认 .gitignore 包含 node_modules, .next, .env.local 等
+- 验证 pnpm install 与 pnpm run dev 正常，开发服务器在 http://localhost:3000 启动
+
+### Files changed:
+- 无代码修改（仅验证与标记完成）
+
+### Testing:
+- pnpm install 成功；pnpm run dev 成功启动，终端显示 Ready in 3.7s
+
+### Notes:
+- 项目脚手架在会话前已初始化完成，本次仅做验证并更新 task.json / progress.txt
+
+---
+
+## Template for New Entries
+
+```
+## [Date] - Task [id]: [task title]
+
+### What was done:
+- [specific changes made]
+
+### Files changed:
+- [list of modified files]
+
+### Testing:
+- [how it was tested, what was verified]
+
+### Notes:
+- [any relevant notes, decisions, or gotchas for future agents]
+```

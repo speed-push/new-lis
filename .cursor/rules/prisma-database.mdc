@@ -1,0 +1,38 @@
+---
+description: Prisma 数据库操作规范
+globs: "**/*.prisma,src/lib/db.ts,src/app/api/**/*.ts"
+alwaysApply: false
+---
+
+# Prisma 数据库规范
+
+## 客户端单例
+始终从 `@/lib/db` 导入 Prisma Client，不要直接 new PrismaClient()
+
+```typescript
+// src/lib/db.ts
+import { PrismaClient } from "@prisma/client"
+
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
+
+export const db = globalForPrisma.prisma ?? new PrismaClient()
+
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db
+```
+
+## Schema 规范
+- 模型名使用 PascalCase 单数形式（Patient, TestReport）
+- 字段名使用 camelCase
+- 必须包含 `createdAt` 和 `updatedAt` 时间戳
+- 关联关系必须定义双向引用
+
+## 查询规范
+- 列表查询必须支持分页（skip + take）
+- 关联数据使用 `include` 加载，避免 N+1 查询
+- 写操作使用事务（`db.$transaction`）保证数据一致性
+- 删除操作使用软删除或级联删除，确保外键约束不报错
+
+## 迁移
+- 使用 `npx prisma migrate dev --name <描述>` 创建迁移
+- 不要手动修改 migrations 目录下的 SQL 文件
+- 种子数据放在 `prisma/seed.ts` 中

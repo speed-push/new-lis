@@ -1,0 +1,43 @@
+---
+description: Next.js App Router 开发规范
+globs: src/app/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Next.js App Router 规范
+
+## 组件类型
+- `page.tsx` / `layout.tsx` / `loading.tsx` / `error.tsx` 为 Server Components（默认）
+- 需要交互（useState, useEffect, onClick 等）的组件必须在文件顶部添加 `"use client"`
+- 优先使用 Server Components，仅在需要客户端交互时才使用 Client Components
+
+## 数据获取
+- Server Components 中直接调用 Prisma（不通过 API）
+- Client Components 通过 fetch 调用 `/api/*` 接口
+- 使用 `revalidatePath()` 或 `revalidateTag()` 刷新缓存
+
+## API Route Handlers
+- 放置在 `src/app/api/` 下
+- 使用 `NextRequest` 和 `NextResponse`
+- 始终进行输入校验（Zod）和错误处理
+
+```typescript
+// API 响应标准格式
+export async function GET(request: NextRequest) {
+  try {
+    const data = await db.patient.findMany()
+    return NextResponse.json({ success: true, data })
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, error: "获取数据失败" },
+      { status: 500 }
+    )
+  }
+}
+```
+
+## 布局与路由
+- 使用 Route Groups `(auth)` / `(dashboard)` 组织路由
+- `layout.tsx` 负责共享 UI 结构
+- `loading.tsx` 提供加载状态
+- `error.tsx` 提供错误边界

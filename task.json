@@ -1,0 +1,689 @@
+{
+  "project": "LIS 后台管理系统 + AI 智能副驾",
+  "description": "医疗 LIS 后台管理系统，集成可嵌入式 AI 助理，支持通过自然语言对数据进行增删改查",
+  "tasks": [
+    {
+      "id": 1,
+      "phase": 0,
+      "title": "项目脚手架",
+      "description": "初始化 Next.js 15 项目，配置基础工具链",
+      "steps": [
+        "初始化 Next.js 15 项目（App Router + TypeScript + Tailwind CSS + src 目录）：npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --use-pnpm",
+        "确认 tsconfig.json 中路径别名 @/ 指向 src/",
+        "配置 ESLint 规则（如有需要增加 Prettier 集成）",
+        "确认 .gitignore 包含 node_modules, .next, .env.local 等",
+        "验证 pnpm run dev 正常启动，localhost:3000 显示默认页面"
+      ],
+      "dependencies": [],
+      "passes": true
+    },
+    {
+      "id": 2,
+      "phase": 0,
+      "title": "UI 组件库安装",
+      "description": "安装 Shadcn UI 及常用组件",
+      "steps": [
+        "安装并初始化 Shadcn UI：npx shadcn@latest init",
+        "配置 components.json（确认 aliases 和样式配置正确）",
+        "安装 lucide-react 图标库",
+        "预装常用 Shadcn 组件：npx shadcn@latest add button input table dialog form card badge dropdown-menu sheet tabs toast textarea select label separator avatar popover command scroll-area skeleton switch tooltip",
+        "验证组件可正常导入和渲染"
+      ],
+      "dependencies": [1],
+      "passes": false
+    },
+    {
+      "id": 3,
+      "phase": 0,
+      "title": "数据库初始化",
+      "description": "安装 Prisma，初始化 SQLite 数据库",
+      "steps": [
+        "安装 Prisma：pnpm add prisma @prisma/client",
+        "初始化 Prisma：npx prisma init --datasource-provider sqlite",
+        "创建 src/lib/db.ts（Prisma Client 单例模式，防止热更新连接泄漏）",
+        "配置 .env 中的 DATABASE_URL=\"file:./dev.db\"",
+        "创建 .env.local 模板文件（包含所有需要的环境变量占位）",
+        "验证 Prisma 可以正常连接数据库"
+      ],
+      "dependencies": [1],
+      "passes": false
+    },
+    {
+      "id": 4,
+      "phase": 0,
+      "title": "项目通用配置",
+      "description": "安装通用依赖，创建工具函数和类型定义",
+      "steps": [
+        "安装 Zod：pnpm add zod",
+        "安装 date-fns：pnpm add date-fns",
+        "创建 src/lib/utils.ts（cn 工具函数用于合并 Tailwind 类名）",
+        "创建 src/types/index.ts 全局类型定义（API 响应格式等）",
+        "验证 pnpm run build 构建成功"
+      ],
+      "dependencies": [1, 2],
+      "passes": false
+    },
+    {
+      "id": 5,
+      "phase": 1,
+      "title": "Prisma Schema 设计",
+      "description": "设计 LIS 系统的数据库模型：患者、检验单、用户",
+      "steps": [
+        "在 prisma/schema.prisma 中定义 Patient 模型：id(自增主键), name(String), age(Int), gender(String: male/female), phone(String), createdAt(DateTime), updatedAt(DateTime)",
+        "定义 TestReport 模型：id(自增主键), patientId(外键关联Patient), sampleType(String: 血液/尿液/等), testItem(String: 血常规/尿常规/等), status(String: pending/in_progress/completed/abnormal), resultData(String? 存JSON), doctorName(String), createdAt, updatedAt",
+        "定义 User 模型：id(自增主键), email(String @unique), name(String), password(String 存hash), role(String: admin/doctor/lab_tech), createdAt, updatedAt",
+        "设置 Patient 与 TestReport 的一对多关系（Patient.reports ↔ TestReport.patient）",
+        "所有模型添加 @@map 映射到下划线表名（如 @@map(\"patients\")）",
+        "验证 schema 语法正确：npx prisma validate"
+      ],
+      "dependencies": [3],
+      "passes": false
+    },
+    {
+      "id": 6,
+      "phase": 1,
+      "title": "种子数据与迁移",
+      "description": "编写种子数据脚本，执行数据库迁移",
+      "steps": [
+        "编写 prisma/seed.ts：创建 2 个系统用户（admin@lis.com/admin123, doctor@lis.com/doctor123）密码使用 bcrypt 加密",
+        "种子数据：至少 10 个患者（中文姓名，不同性别和年龄）",
+        "种子数据：至少 20 张检验单（关联到不同患者，不同状态和类型）",
+        "安装 bcryptjs：pnpm add bcryptjs && pnpm add -D @types/bcryptjs",
+        "在 package.json 中配置 prisma seed 脚本：\"prisma\": { \"seed\": \"npx tsx prisma/seed.ts\" }",
+        "安装 tsx：pnpm add -D tsx",
+        "执行迁移：npx prisma migrate dev --name init",
+        "执行种子数据：npx prisma db seed",
+        "验证：npx prisma studio 查看数据是否正确填充"
+      ],
+      "dependencies": [5],
+      "passes": false
+    },
+    {
+      "id": 7,
+      "phase": 1,
+      "title": "Zod 校验 Schema",
+      "description": "定义所有实体的创建/更新校验规则",
+      "steps": [
+        "创建 src/lib/validations/patient.ts：createPatientSchema（name必填, age 0-150, gender枚举, phone手机号正则）",
+        "创建 updatePatientSchema：所有字段可选（partial）",
+        "创建 src/lib/validations/report.ts：createReportSchema（patientId必填, sampleType枚举, testItem必填, doctorName必填）",
+        "创建 updateReportSchema：支持更新 status 和 resultData",
+        "创建 src/lib/validations/auth.ts：loginSchema（email + password）",
+        "导出所有 Schema 的 TypeScript 推断类型（z.infer）",
+        "验证 TypeScript 编译通过"
+      ],
+      "dependencies": [4, 5],
+      "passes": false
+    },
+    {
+      "id": 8,
+      "phase": 1,
+      "title": "Patient CRUD API",
+      "description": "实现患者的增删改查 REST API",
+      "steps": [
+        "创建 src/app/api/patients/route.ts",
+        "GET /api/patients：分页查询（支持 page + pageSize 参数）+ 姓名模糊搜索（name 参数）",
+        "POST /api/patients：新增患者，使用 createPatientSchema 校验入参",
+        "创建 src/app/api/patients/[id]/route.ts",
+        "GET /api/patients/[id]：查询单个患者详情（包含关联的检验单）",
+        "PUT /api/patients/[id]：更新患者信息，使用 updatePatientSchema 校验",
+        "DELETE /api/patients/[id]：删除患者（级联删除关联检验单）",
+        "统一错误响应格式：{ success: false, error: string }",
+        "统一成功响应格式：{ success: true, data: T } 或分页 { success: true, data: T[], total: number, page: number, pageSize: number }",
+        "验证所有端点：pnpm run build 成功"
+      ],
+      "dependencies": [6, 7],
+      "passes": false
+    },
+    {
+      "id": 9,
+      "phase": 1,
+      "title": "TestReport CRUD API",
+      "description": "实现检验单的增删改查 REST API",
+      "steps": [
+        "创建 src/app/api/reports/route.ts",
+        "GET /api/reports：分页查询 + 按 patientId/status 筛选，include patient.name",
+        "POST /api/reports：新增检验单，使用 createReportSchema 校验入参",
+        "创建 src/app/api/reports/[id]/route.ts",
+        "GET /api/reports/[id]：查询单个检验单详情（包含患者信息）",
+        "PUT /api/reports/[id]：更新检验单（含状态变更和结果数据）",
+        "DELETE /api/reports/[id]：删除检验单",
+        "关联查询：所有返回检验单的接口自动携带 patient.name",
+        "验证所有端点：pnpm run build 成功"
+      ],
+      "dependencies": [6, 7],
+      "passes": false
+    },
+    {
+      "id": 10,
+      "phase": 1,
+      "title": "API 单元测试基础",
+      "description": "配置 Vitest 测试框架，编写 API 基础测试",
+      "steps": [
+        "安装 Vitest：pnpm add -D vitest @vitejs/plugin-react",
+        "安装测试工具：pnpm add -D @testing-library/react @testing-library/jest-dom",
+        "创建 vitest.config.ts（配置路径别名和环境）",
+        "在 package.json 添加 test 脚本：\"test\": \"vitest run\", \"test:watch\": \"vitest\"",
+        "为 Patient API 编写至少 2 个测试用例（正常查询 + 校验失败）",
+        "为 TestReport API 编写至少 2 个测试用例",
+        "为 Zod Schema 编写校验测试（正常数据 + 非法数据）",
+        "验证 pnpm run test 全部通过"
+      ],
+      "dependencies": [8, 9],
+      "passes": false
+    },
+    {
+      "id": 11,
+      "phase": 2,
+      "title": "NextAuth.js 配置",
+      "description": "配置认证系统：Credentials Provider + JWT Session",
+      "steps": [
+        "安装 next-auth v5：pnpm add next-auth@beta",
+        "安装 @auth/prisma-adapter（如需要）",
+        "创建 src/lib/auth.ts：配置 NextAuth，使用 Credentials Provider",
+        "实现 authorize 函数：查询 User 表，bcrypt 比对密码",
+        "配置 JWT Session 策略，Session 中包含 userId 和 role",
+        "创建 src/app/api/auth/[...nextauth]/route.ts",
+        "配置 .env.local 中的 NEXTAUTH_SECRET 和 NEXTAUTH_URL",
+        "验证 /api/auth/providers 返回正确配置"
+      ],
+      "dependencies": [6],
+      "passes": false
+    },
+    {
+      "id": 12,
+      "phase": 2,
+      "title": "登录页面",
+      "description": "实现美观的登录页面",
+      "steps": [
+        "创建 src/app/login/page.tsx",
+        "居中卡片布局，顶部显示系统 Logo 和名称",
+        "邮箱输入框 + 密码输入框（使用 Shadcn Input）",
+        "使用 react-hook-form + Zod 进行表单校验",
+        "调用 signIn('credentials', ...) 进行登录",
+        "登录失败显示错误提示（中文：邮箱或密码错误）",
+        "登录成功后跳转到 /dashboard",
+        "浏览器测试：页面正确渲染，登录流程正常"
+      ],
+      "dependencies": [11],
+      "passes": false
+    },
+    {
+      "id": 13,
+      "phase": 2,
+      "title": "路由保护中间件",
+      "description": "保护后台路由，未登录用户重定向到登录页",
+      "steps": [
+        "创建 src/middleware.ts",
+        "保护 /dashboard/* 所有路由",
+        "保护 /api/patients/* 和 /api/reports/* 和 /api/chat/* API",
+        "未登录用户访问受保护页面时重定向到 /login",
+        "/api 接口未认证返回 401 JSON 响应",
+        "已登录用户访问 /login 时重定向到 /dashboard",
+        "验证中间件生效：未登录访问 /dashboard 被重定向"
+      ],
+      "dependencies": [11],
+      "passes": false
+    },
+    {
+      "id": 14,
+      "phase": 2,
+      "title": "用户信息展示与退出",
+      "description": "在 Header 展示用户信息，实现退出登录",
+      "steps": [
+        "创建获取当前用户 session 的辅助函数（server-side）",
+        "在后续的 Header 组件中展示用户名和角色",
+        "实现退出登录功能（调用 signOut）",
+        "退出后跳转到 /login",
+        "验证登录状态持久化（刷新页面后仍在登录状态）"
+      ],
+      "dependencies": [12],
+      "passes": false
+    },
+    {
+      "id": 15,
+      "phase": 3,
+      "title": "后台布局组件",
+      "description": "构建后台管理系统的通用布局：侧边栏 + Header",
+      "steps": [
+        "创建 src/app/dashboard/layout.tsx（Server Component）",
+        "创建 src/components/layout/Sidebar.tsx：左侧深色侧边栏",
+        "侧边栏导航项（使用 lucide-react 图标）：仪表盘概览(LayoutDashboard)、患者管理(Users)、检验单管理(FileText)、系统设置(Settings)",
+        "当前页面对应导航项高亮显示",
+        "侧边栏支持折叠/展开（点击 toggle 按钮）",
+        "创建 src/components/layout/Header.tsx：顶部 Header",
+        "Header 包含面包屑导航 + 用户头像下拉菜单（退出登录等）",
+        "响应式设计：移动端侧边栏变为抽屉式（使用 Shadcn Sheet）",
+        "浏览器测试：布局正确渲染，导航可点击，侧边栏折叠正常"
+      ],
+      "dependencies": [14],
+      "passes": false
+    },
+    {
+      "id": 16,
+      "phase": 3,
+      "title": "仪表盘首页",
+      "description": "构建 Dashboard 首页，展示统计卡片和最近数据",
+      "steps": [
+        "创建 src/app/dashboard/page.tsx",
+        "顶部 4 张统计卡片（使用 Shadcn Card）：今日检验量、待检验数、患者总数、异常报告数",
+        "从数据库统计实际数据（Server Component 直接查 Prisma）",
+        "底部区域：最近检验单列表（最新 5 条，使用 Shadcn Table）",
+        "卡片使用不同颜色的图标区分",
+        "浏览器测试：数据正确展示，统计数字准确"
+      ],
+      "dependencies": [15],
+      "passes": false
+    },
+    {
+      "id": 17,
+      "phase": 3,
+      "title": "患者管理页面",
+      "description": "实现患者列表、搜索、增删改查完整页面",
+      "steps": [
+        "创建 src/app/dashboard/patients/page.tsx",
+        "创建 src/components/patients/PatientTable.tsx 数据表格组件",
+        "表格列：姓名、性别、年龄、手机号、创建时间、操作（编辑/删除）",
+        "顶部搜索栏：姓名模糊搜索（实时搜索或按回车搜索）",
+        "顶部新增按钮",
+        "创建 src/components/patients/PatientFormDialog.tsx 新增/编辑弹窗",
+        "使用 react-hook-form + Zod 进行表单校验",
+        "安装 react-hook-form 和 @hookform/resolvers：pnpm add react-hook-form @hookform/resolvers",
+        "删除患者：二次确认对话框（Shadcn AlertDialog）",
+        "分页控件（上一页/下一页 + 页码显示）",
+        "加载状态：使用 Skeleton 组件",
+        "空状态：无数据时显示占位图",
+        "浏览器测试：CRUD 全流程操作正常"
+      ],
+      "dependencies": [8, 15],
+      "passes": false
+    },
+    {
+      "id": 18,
+      "phase": 3,
+      "title": "检验单管理页面",
+      "description": "实现检验单列表、筛选、增删改查完整页面",
+      "steps": [
+        "创建 src/app/dashboard/reports/page.tsx",
+        "创建 src/components/reports/ReportTable.tsx 数据表格组件",
+        "表格列：检验项目、患者姓名、样本类型、状态（Badge颜色区分）、送检医生、创建时间、操作",
+        "状态 Badge 颜色：待检验(黄色)、检验中(蓝色)、已出结果(绿色)、异常(红色)",
+        "按状态 Tab 筛选（全部 / 待检验 / 检验中 / 已出结果 / 异常，使用 Shadcn Tabs）",
+        "创建 src/components/reports/ReportFormDialog.tsx 新增/编辑弹窗",
+        "患者选择字段：搜索下拉组件（输入姓名搜索患者列表）",
+        "查看详情：点击行展开或侧滑面板展示检验结果",
+        "状态变更操作：下拉菜单切换状态",
+        "分页控件",
+        "浏览器测试：CRUD + 筛选 + 状态变更全流程正常"
+      ],
+      "dependencies": [9, 15],
+      "passes": false
+    },
+    {
+      "id": 19,
+      "phase": 3,
+      "title": "系统设置页面",
+      "description": "实现系统基本设置和 AI 助手配置页面",
+      "steps": [
+        "创建 src/app/dashboard/settings/page.tsx",
+        "使用 Shadcn Tabs 分区：基本设置 / AI 助手 / 用户管理",
+        "基本设置 Tab：系统名称输入框、主题色选择（占位功能）",
+        "AI 助手 Tab：显示当前配置的模型信息、API Key 掩码展示",
+        "用户管理 Tab：用户列表（仅 admin 角色可见），显示邮箱、角色、创建时间",
+        "浏览器测试：页面正确渲染，Tab 切换正常"
+      ],
+      "dependencies": [15],
+      "passes": false
+    },
+    {
+      "id": 20,
+      "phase": 3,
+      "title": "全局 UI 优化",
+      "description": "统一 Toast 提示、加载状态、空状态、主题色",
+      "steps": [
+        "配置全局 Toast 提示（使用 Shadcn Toast/Sonner）",
+        "安装 sonner：pnpm add sonner",
+        "在 layout.tsx 中添加 Toaster 组件",
+        "所有 CRUD 操作成功/失败后弹出 Toast 提示",
+        "创建通用 Loading 组件和 Skeleton 预设",
+        "创建通用空状态占位组件（图标 + 文字 + 操作按钮）",
+        "统一主题色：医疗蓝(primary) + 白色背景 + 灰色辅助",
+        "确保 dark mode 下也正常显示（可选，优先保证 light mode）",
+        "验证 pnpm run build 成功"
+      ],
+      "dependencies": [17, 18],
+      "passes": false
+    },
+    {
+      "id": 21,
+      "phase": 4,
+      "title": "AI SDK 与模型配置",
+      "description": "安装 Vercel AI SDK，配置 MiniMax 模型客户端",
+      "steps": [
+        "安装 ai (Vercel AI SDK)：pnpm add ai",
+        "安装 @ai-sdk/openai：pnpm add @ai-sdk/openai",
+        "创建 src/lib/ai.ts：使用 createOpenAI 创建兼容 MiniMax 的客户端",
+        "配置 baseURL 指向 MiniMax API（https://api.minimax.chat/v1）",
+        "读取环境变量 MINIMAX_API_KEY",
+        "创建 src/app/api/chat/route.ts：使用 streamText 实现流式对话接口",
+        "基本测试：API 接口存在且能返回响应（无需真实 API Key 时返回配置错误提示）",
+        "验证 pnpm run build 成功"
+      ],
+      "dependencies": [4, 13],
+      "passes": false
+    },
+    {
+      "id": 22,
+      "phase": 4,
+      "title": "定义 AI Tools（Function Calling）",
+      "description": "为 AI 定义 6 个数据操作工具",
+      "steps": [
+        "创建 src/lib/ai-tools.ts 定义所有 Tools",
+        "query_patients Tool：根据姓名模糊搜索患者列表，使用 Zod 定义 parameters（keyword: string optional），execute 调用 Prisma 查询",
+        "add_patient Tool：新增患者，parameters（name, age, gender, phone），execute 调用 Prisma 创建",
+        "query_reports Tool：查询某患者的检验单列表，parameters（patientId 或 patientName），execute 调用 Prisma 查询并 include patient",
+        "add_report Tool：新增检验单，parameters（patientId, sampleType, testItem, doctorName），execute 调用 Prisma 创建",
+        "update_report_status Tool：更新检验单状态，parameters（reportId, status），execute 调用 Prisma 更新",
+        "get_dashboard_stats Tool：获取统计数据（患者总数、各状态检验单数量），execute 调用 Prisma 聚合查询",
+        "在 /api/chat/route.ts 中注册所有 Tools",
+        "验证 pnpm run build 成功"
+      ],
+      "dependencies": [21],
+      "passes": false
+    },
+    {
+      "id": 23,
+      "phase": 4,
+      "title": "AI 系统提示词设计",
+      "description": "编写高质量的 System Prompt，规范 AI 行为",
+      "steps": [
+        "创建 src/lib/ai-prompts.ts 存放 System Prompt",
+        "定义角色：你是 LIS 系统的智能助手，帮助医护人员管理患者和检验单数据",
+        "规范能力边界：只能操作患者和检验单数据，拒绝无关请求",
+        "规范回复格式：操作成功用结构化格式，查询结果用表格化展示",
+        "添加中文回复要求",
+        "在 /api/chat/route.ts 中使用 System Prompt",
+        "验证 Prompt 不会导致构建错误"
+      ],
+      "dependencies": [22],
+      "passes": false
+    },
+    {
+      "id": 24,
+      "phase": 4,
+      "title": "AI 接口安全与限流",
+      "description": "保护 Chat API 安全性",
+      "steps": [
+        "Chat API 增加认证校验（从 session 中获取用户信息）",
+        "未认证请求返回 401",
+        "实现基本的请求频率限制（内存级别，如每分钟最多 20 次请求）",
+        "超出限流返回 429 Too Many Requests",
+        "验证认证和限流功能正常"
+      ],
+      "dependencies": [23],
+      "passes": false
+    },
+    {
+      "id": 25,
+      "phase": 5,
+      "title": "AIAssistantWidget 组件",
+      "description": "开发右下角悬浮聊天窗 UI 组件",
+      "steps": [
+        "创建 src/components/ai-assistant/AIAssistantWidget.tsx",
+        "右下角悬浮圆形按钮（固定定位），带呼吸/发光 CSS 动画",
+        "点击按钮展开聊天窗口（宽 380px，高 520px），再次点击收起",
+        "聊天窗口头部：标题 + 清空对话按钮 + 关闭按钮",
+        "消息列表区域：支持用户消息和 AI 消息的不同样式",
+        "AI 回复中显示思考状态指示器（加载动画）",
+        "安装 react-markdown：pnpm add react-markdown",
+        "支持 Markdown 渲染 AI 回复内容",
+        "底部输入框 + 发送按钮",
+        "使用 Vercel AI SDK 的 useChat hook 对接 /api/chat",
+        "支持清空对话历史",
+        "将组件引入 src/app/dashboard/layout.tsx 全局可用",
+        "浏览器测试：聊天窗展开/收起正常，消息发送和展示正常"
+      ],
+      "dependencies": [24, 20],
+      "passes": false
+    },
+    {
+      "id": 26,
+      "phase": 5,
+      "title": "Tool 调用结果可视化",
+      "description": "在聊天窗中美化 Tool 执行结果的展示",
+      "steps": [
+        "创建 src/components/ai-assistant/ToolCallCard.tsx 工具调用卡片组件",
+        "AI 执行 Tool 时显示执行状态：调用中（loading）/ 成功（success）/ 失败（error）",
+        "query_patients 结果：以简洁表格/卡片列表展示患者信息",
+        "query_reports 结果：以表格展示检验单列表，状态用 Badge 颜色区分",
+        "add_patient / add_report 结果：展示操作摘要卡片（新增了什么数据）",
+        "update_report_status 结果：展示状态变更信息（从X变为Y）",
+        "get_dashboard_stats 结果：展示统计数字卡片",
+        "浏览器测试：Tool 调用结果正确渲染"
+      ],
+      "dependencies": [25],
+      "passes": false
+    },
+    {
+      "id": 27,
+      "phase": 5,
+      "title": "AI 操作与页面数据联动",
+      "description": "AI 执行写操作后自动刷新页面数据",
+      "steps": [
+        "在 AIAssistantWidget 中监听 useChat 的 onToolCall 回调",
+        "当 Tool 为写操作（add_patient, add_report, update_report_status）且执行成功时，dispatch 全局自定义事件",
+        "使用 window.dispatchEvent(new CustomEvent('data-mutated', { detail: { type: 'patient' | 'report' } }))",
+        "修改 PatientTable 组件：监听 'data-mutated' 事件，type 为 patient 时重新拉取数据",
+        "修改 ReportTable 组件：监听 'data-mutated' 事件，type 为 report 时重新拉取数据",
+        "修改 Dashboard 首页：监听事件后重新加载统计数据",
+        "浏览器测试：通过 AI 添加患者后，患者列表页自动刷新显示新数据"
+      ],
+      "dependencies": [26],
+      "passes": false
+    },
+    {
+      "id": 28,
+      "phase": 5,
+      "title": "快捷指令与引导",
+      "description": "添加快捷指令按钮和首次使用引导",
+      "steps": [
+        "在聊天窗底部（输入框上方）添加快捷指令按钮区域",
+        "预设快捷指令：\"查询今日待检验单\", \"新增患者\", \"查看统计概览\", \"搜索患者\"",
+        "点击快捷指令自动填入输入框并发送",
+        "首次打开聊天窗时显示欢迎语：介绍 AI 助手能力 + 快捷指令提示",
+        "浏览器测试：快捷指令可点击，欢迎语正确显示"
+      ],
+      "dependencies": [27],
+      "passes": false
+    },
+    {
+      "id": 29,
+      "phase": 6,
+      "title": "单元测试 - Vitest",
+      "description": "为 API 和工具函数编写完整的单元测试",
+      "steps": [
+        "为 Patient API 补充完整测试：GET列表、GET单个、POST创建(正常+校验失败)、PUT更新、DELETE删除",
+        "为 TestReport API 补充完整测试：GET列表(含筛选)、GET单个、POST创建、PUT更新(含状态变更)、DELETE删除",
+        "为 Zod Schema 编写边界测试：空值、超长值、非法格式",
+        "为 AI Tools 的 execute 函数编写测试（mock Prisma Client）",
+        "为 lib/utils.ts 中的工具函数编写测试",
+        "验证 pnpm run test 全部通过，查看覆盖率"
+      ],
+      "dependencies": [10, 22],
+      "passes": false
+    },
+    {
+      "id": 30,
+      "phase": 6,
+      "title": "组件测试 - Testing Library",
+      "description": "为关键 UI 组件编写渲染和交互测试",
+      "steps": [
+        "安装 jsdom 环境：pnpm add -D jsdom",
+        "配置 vitest.config.ts 添加 jsdom 环境",
+        "为 PatientFormDialog 组件编写测试：渲染、填写表单、提交",
+        "为 ReportFormDialog 组件编写测试：渲染、填写表单、提交",
+        "为 AIAssistantWidget 组件编写基本交互测试：展开/收起、发送消息",
+        "验证 pnpm run test 全部通过"
+      ],
+      "dependencies": [25, 29],
+      "passes": false
+    },
+    {
+      "id": 31,
+      "phase": 6,
+      "title": "E2E 测试 - Playwright",
+      "description": "编写端到端自动化测试",
+      "steps": [
+        "安装 Playwright：pnpm add -D @playwright/test",
+        "安装浏览器：npx playwright install chromium",
+        "创建 playwright.config.ts（配置 baseURL、测试目录、webServer）",
+        "创建 tests/e2e/login.spec.ts：登录流程测试（正确登录 + 错误登录）",
+        "创建 tests/e2e/patients.spec.ts：患者管理 CRUD 流程测试",
+        "创建 tests/e2e/reports.spec.ts：检验单管理 CRUD 流程测试",
+        "创建 tests/e2e/ai-assistant.spec.ts：AI 助理基本交互测试（打开/关闭/发送消息）",
+        "在 package.json 添加 test:e2e 脚本",
+        "验证 pnpm run test:e2e 全部通过"
+      ],
+      "dependencies": [25, 29],
+      "passes": false
+    },
+    {
+      "id": 32,
+      "phase": 6,
+      "title": "测试基础设施",
+      "description": "配置测试数据库、夹具和 CI 脚本",
+      "steps": [
+        "创建 .env.test 配置测试数据库路径（DATABASE_URL=file:./test.db）",
+        "编写测试 setup 脚本：测试前自动创建测试数据库并填充种子数据",
+        "编写测试 teardown 脚本：测试后清理测试数据库",
+        "创建 tests/fixtures/：测试工厂函数（createTestPatient, createTestReport 等）",
+        "配置 vitest.config.ts 的 globalSetup",
+        "添加测试覆盖率配置：pnpm run test:cov",
+        "验证完整测试流程可以从零开始执行"
+      ],
+      "dependencies": [29, 30, 31],
+      "passes": false
+    },
+    {
+      "id": 33,
+      "phase": 7,
+      "title": "SDK 脚本开发",
+      "description": "开发可独立分发的 AI 助手 JS SDK",
+      "steps": [
+        "创建 sdk/assistant.js：纯 JavaScript SDK，无框架依赖",
+        "SDK 通过 <script src=\"...\"> 标签引入即可使用",
+        "暴露全局函数 window.LISAssistant.init(config)",
+        "config 参数：{ serverUrl, token, theme?, position?, language? }",
+        "init 后在页面右下角创建 iframe 嵌入 AI 聊天窗",
+        "iframe 指向 Next.js 应用的 /embed/chat 页面（需要新建此页面）",
+        "创建 src/app/embed/chat/page.tsx：独立的聊天窗页面（无侧边栏/Header）",
+        "验证 SDK 脚本可以正常加载"
+      ],
+      "dependencies": [28],
+      "passes": false
+    },
+    {
+      "id": 34,
+      "phase": 7,
+      "title": "SDK 通信机制",
+      "description": "实现 iframe 与宿主页面的安全通信",
+      "steps": [
+        "在 SDK 中实现 postMessage 发送消息到 iframe",
+        "在 embed/chat 页面监听 message 事件接收配置（token、serverUrl 等）",
+        "支持自定义事件回调：onToolCall(toolName, result), onMessage(message)",
+        "在 Next.js 中配置 CORS 允许跨域请求",
+        "在 middleware 中配置允许的 origin 列表（可通过环境变量配置）",
+        "验证跨域通信正常"
+      ],
+      "dependencies": [33],
+      "passes": false
+    },
+    {
+      "id": 35,
+      "phase": 7,
+      "title": "SDK 使用示例与文档",
+      "description": "编写 SDK 接入示例和使用文档",
+      "steps": [
+        "创建 sdk/demo.html：纯 HTML 示例页面",
+        "示例中引入 assistant.js 并调用 init",
+        "展示 AI 聊天窗在普通 HTML 页面中的嵌入效果",
+        "在 sdk/README.md 中编写接入文档：安装方式、配置参数、API 说明",
+        "浏览器测试：打开 demo.html，聊天窗正常显示和使用"
+      ],
+      "dependencies": [34],
+      "passes": false
+    },
+    {
+      "id": 36,
+      "phase": 8,
+      "title": "生产环境准备",
+      "description": "检查并准备生产环境部署所需的所有配置",
+      "steps": [
+        "审查所有环境变量，创建 .env.production.example",
+        "确保 package.json 的 build 脚本包含 prisma generate：\"build\": \"prisma generate && next build\"",
+        "检查所有 API 接口的错误处理是否完善",
+        "移除所有调试代码和不必要的 console.log",
+        "检查所有敏感信息是否从代码中移除（硬编码的密钥等）",
+        "运行 pnpm run build 确保构建成功",
+        "运行 pnpm run test 确保测试通过"
+      ],
+      "dependencies": [32],
+      "passes": false
+    },
+    {
+      "id": 37,
+      "phase": 8,
+      "title": "Vercel 部署",
+      "description": "将项目部署到 Vercel",
+      "steps": [
+        "确保项目已推送到 GitHub 仓库",
+        "在 Vercel 中导入 GitHub 仓库",
+        "配置 Vercel 项目的 Root Directory 为 new-lis（如果不是根目录）",
+        "配置生产环境变量：DATABASE_URL（PostgreSQL）、NEXTAUTH_SECRET、NEXTAUTH_URL、MINIMAX_API_KEY",
+        "如需 PostgreSQL：创建 Vercel Postgres 或 Supabase 数据库，更新 Prisma schema 的 provider",
+        "执行首次部署",
+        "验证部署成功且可以访问"
+      ],
+      "dependencies": [36],
+      "passes": false
+    },
+    {
+      "id": 38,
+      "phase": 8,
+      "title": "部署后验证",
+      "description": "在生产环境执行冒烟测试",
+      "steps": [
+        "登录功能正常",
+        "Dashboard 首页统计数据正确",
+        "患者管理 CRUD 正常",
+        "检验单管理 CRUD 正常",
+        "AI 聊天功能正常（需要 MiniMax API Key）",
+        "AI Tool Calling 功能正常",
+        "检查 HTTPS 证书和 CORS 配置",
+        "检查页面加载性能（LCP < 2.5s）"
+      ],
+      "dependencies": [37],
+      "passes": false
+    },
+    {
+      "id": 39,
+      "phase": 8,
+      "title": "README 与项目文档",
+      "description": "编写完整的项目文档",
+      "steps": [
+        "编写完整的中文 README.md",
+        "项目简介：系统功能概述 + 技术栈 + 截图/GIF",
+        "核心亮点：基于 Function Calling 的 AI 自主数据 CRUD 能力",
+        "本地开发环境搭建指南（克隆 → 安装 → 配置 → 启动）",
+        "环境变量清单与说明",
+        "项目架构图（可用 Mermaid 语法）",
+        "API 文档（列出所有接口）",
+        "SDK 接入指南",
+        "部署指南",
+        "验证 README 内容完整且格式正确"
+      ],
+      "dependencies": [38],
+      "passes": false
+    }
+  ]
+}

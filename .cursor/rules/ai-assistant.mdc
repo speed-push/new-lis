@@ -1,0 +1,43 @@
+---
+description: AI 助理模块开发规范
+globs: "src/components/ai-assistant/**/*.tsx,src/app/api/chat/**/*.ts,src/lib/ai.ts"
+alwaysApply: false
+---
+
+# AI 助理开发规范
+
+## Vercel AI SDK 使用
+- 使用 `ai` 包的 `streamText` 函数处理流式对话
+- 使用 `@ai-sdk/openai` 的 `createOpenAI` 创建兼容 MiniMax 的客户端
+- 前端使用 `useChat` Hook 管理对话状态
+
+## Tool (Function Calling) 定义
+
+```typescript
+import { tool } from "ai"
+import { z } from "zod"
+
+const queryPatients = tool({
+  description: "根据姓名模糊搜索患者列表",
+  parameters: z.object({
+    keyword: z.string().optional().describe("患者姓名关键词"),
+  }),
+  execute: async ({ keyword }) => {
+    const patients = await db.patient.findMany({
+      where: keyword ? { name: { contains: keyword } } : undefined,
+      take: 10,
+    })
+    return patients
+  },
+})
+```
+
+## 安全要求
+- Tool 的 execute 函数中必须校验参数合法性
+- 删除操作的 Tool 需要设计确认机制
+- System Prompt 中明确限定 AI 的操作权限边界
+- 聊天接口必须验证用户认证状态
+
+## 前端联动
+- AI 执行写操作后，通过 `window.dispatchEvent(new CustomEvent('data-mutated'))` 通知页面刷新
+- 数据表格组件监听此事件并重新拉取数据

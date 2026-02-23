@@ -1,0 +1,36 @@
+---
+description: 测试规范
+globs: "tests/**/*.{ts,tsx},**/*.test.{ts,tsx},**/*.spec.{ts,tsx}"
+alwaysApply: false
+---
+
+# 测试规范
+
+## 单元测试（Vitest）
+- 测试文件放在 `tests/unit/` 或与源文件同目录 `*.test.ts`
+- 使用 `describe` + `it` 组织测试
+- 每个 API 端点至少 2 个用例：正常流程 + 异常/边界
+- 使用 `beforeEach` 重置测试数据库状态
+
+```typescript
+import { describe, it, expect } from "vitest"
+
+describe("Patient API", () => {
+  it("should return patients list", async () => {
+    const res = await GET(new NextRequest("http://localhost/api/patients"))
+    const json = await res.json()
+    expect(json.success).toBe(true)
+    expect(Array.isArray(json.data)).toBe(true)
+  })
+})
+```
+
+## E2E 测试（Playwright）
+- 测试文件放在 `tests/e2e/`
+- 使用 Page Object 模式封装页面操作
+- 测试前通过 API 或 seed 准备数据
+- 测试后清理数据
+
+## 测试数据库
+- 测试环境使用独立的 SQLite 文件 `test.db`
+- 在 `.env.test` 中配置 `DATABASE_URL="file:./test.db"`

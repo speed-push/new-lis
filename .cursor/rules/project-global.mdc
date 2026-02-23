@@ -1,0 +1,31 @@
+---
+description: LIS 后台管理系统全局开发规范
+alwaysApply: true
+---
+
+# 项目全局规范
+
+## 项目上下文
+这是一个医疗 LIS（实验室信息管理系统）后台管理系统 + AI 智能助理项目。
+技术栈：Next.js 15 (App Router) + TypeScript + Tailwind CSS + Shadcn UI + Prisma + SQLite + Vercel AI SDK。
+
+## 语言要求
+- 代码中的变量名、函数名、类名使用英文
+- 注释使用中文
+- UI 界面文本使用中文
+- Git 提交信息使用中文
+
+## 代码风格
+- 使用 TypeScript strict 模式，禁止 any 类型
+- 优先使用 `const`，必要时使用 `let`，禁止 `var`
+- 使用 ES Module (import/export)，不使用 CommonJS
+- 文件命名：组件用 PascalCase (如 `PatientTable.tsx`)，其他用 kebab-case (如 `utils.ts`)
+- 目录命名：kebab-case
+
+## 错误处理
+- API 统一返回格式：`{ success: boolean, data?: T, error?: string }`
+- 使用 try-catch 包裹所有异步操作
+- 前端使用 Toast 展示操作结果
+
+## 路径别名
+使用 `@/` 作为 `src/` 的路径别名，例如 `import { db } from "@/lib/db"`

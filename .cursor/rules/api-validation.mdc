@@ -1,0 +1,53 @@
+---
+description: API 接口与 Zod 数据校验规范
+globs: "src/app/api/**/*.ts,src/lib/validations/**/*.ts"
+alwaysApply: false
+---
+
+# API 与数据校验规范
+
+## Zod Schema 定义
+- 所有 Schema 放在 `src/lib/validations/` 目录
+- Schema 命名：`createPatientSchema` / `updatePatientSchema`
+- 前后端共享同一套 Schema
+
+```typescript
+import { z } from "zod"
+
+export const createPatientSchema = z.object({
+  name: z.string().min(1, "姓名不能为空").max(50),
+  age: z.number().int().min(0).max(150),
+  gender: z.enum(["male", "female"]),
+  phone: z.string().regex(/^1\d{10}$/, "手机号格式不正确"),
+})
+
+export type CreatePatientInput = z.infer<typeof createPatientSchema>
+```
+
+## API 统一响应
+- 成功：`{ success: true, data: T }`
+- 失败：`{ success: false, error: string }`
+- 分页：`{ success: true, data: T[], total: number, page: number, pageSize: number }`
+
+## 请求校验模式
+```typescript
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const validated = createPatientSchema.safeParse(body)
+    if (!validated.success) {
+      return NextResponse.json(
+        { success: false, error: validated.error.issues[0].message },
+        { status: 400 }
+      )
+    }
+    const patient = await db.patient.create({ data: validated.data })
+    return NextResponse.json({ success: true, data: patient }, { status: 201 })
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, error: "创建失败" },
+      { status: 500 }
+    )
+  }
+}
+```
