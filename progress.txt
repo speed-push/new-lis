@@ -62,6 +62,29 @@
 ### Notes:
 - Prisma 7 需在 prisma.config.ts 中配置 datasource.url，schema 中不再写 url
 - 下一任务：Task 4 项目通用配置（Zod、date-fns、utils、types）
+- 提交中文 commit：将消息写入 UTF-8 文件后执行 git commit -F 文件名，可避免 PowerShell 下乱码
+
+---
+
+## 2026-02-23 - Task 4: 项目通用配置
+
+### What was done:
+- 确认 Zod 已安装（package.json 中已有 zod）
+- 确认 date-fns 已安装（pnpm add date-fns，已写入 package.json）
+- 确认 src/lib/utils.ts 已存在且包含 cn 工具函数（合并 Tailwind 类名）
+- 创建 src/types/index.ts：ApiSuccessResponse、ApiErrorResponse、ApiResponse<T>、ApiPaginatedResponse<T>，以及 isApiSuccess、isApiError 类型守卫
+- 验证 pnpm run lint 与 pnpm run build 通过
+
+### Files changed:
+- src/types/index.ts（新建）
+- task.json（Task 4 passes 设为 true）
+
+### Testing:
+- pnpm run lint 无报错
+- pnpm run build 构建成功
+
+### Notes:
+- 后续 API 路由可统一使用 @/types 中的响应类型
 
 ---
 
