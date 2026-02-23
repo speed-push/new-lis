@@ -30,7 +30,7 @@
         "验证组件可正常导入和渲染"
       ],
       "dependencies": [1],
-      "passes": false
+      "passes": true
     },
     {
       "id": 3,

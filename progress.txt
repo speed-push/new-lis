@@ -22,6 +22,26 @@
 
 ---
 
+## 2026-02-23 - Task 2: UI 组件库安装
+
+### What was done:
+- 确认 Shadcn UI 已初始化（components.json），aliases 与样式配置正确
+- 确认 lucide-react 已安装
+- 预装常用组件：button, input, table, dialog, form, card, badge, dropdown-menu, sheet, tabs, textarea, select, label, separator, avatar, popover, command, scroll-area, skeleton, switch, tooltip；toast 使用 sonner 替代
+- 安装 sonner、next-themes 以支持 Toaster 组件
+- 验证 pnpm run build 成功
+
+### Files changed:
+- src/components/ui/* 共 22 个 UI 组件；package.json 新增依赖
+
+### Testing:
+- pnpm run build 编译通过
+
+### Notes:
+- Toast 使用 sonner，后续在 layout 中引入 <Toaster /> 即可
+
+---
+
 ## Template for New Entries
 
 ```
