@@ -330,3 +330,30 @@
 
 ### Notes:
 - react-hook-form 的 `register` 方式配合浏览器自动化兼容性优于 FormField/FormControl 方式
+
+---
+
+## 2026-02-24 - Task 14: 用户信息展示与退出
+
+### What was done:
+- 创建 `src/lib/get-session.ts`：server-side 获取当前用户 session 的辅助函数
+- 创建 `src/components/layout/UserMenu.tsx`：头像按钮 + 下拉菜单展示用户名和角色，调用 `signOut` 退出
+- 更新 `src/app/dashboard/page.tsx`：从 server 获取 session 后传入 UserMenu 组件
+
+### Files changed:
+- src/lib/get-session.ts（新建）
+- src/components/layout/UserMenu.tsx（新建）
+- src/app/dashboard/page.tsx（修改）
+- task.json（Task 14 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（cursor-ide-browser MCP）：
+  - 登录后 dashboard 显示头像按钮，下拉菜单展示"系统管理员" ✅
+  - 刷新页面仍保持登录状态 ✅
+  - 点击退出登录后跳转到 /login ✅
+
+### Notes:
+- UserMenu 是 Client Component，通过 props 接收 name/role；dashboard page 是 Server Component 负责获取 session
+- signOut 的 callbackUrl 指向 /login，退出后会被重定向到 localhost:3000（NextAuth 默认 baseURL），需在后续任务中统一处理

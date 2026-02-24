@@ -238,7 +238,7 @@
         "验证登录状态持久化（刷新页面后仍在登录状态）"
       ],
       "dependencies": [12],
-      "passes": false
+      "passes": true
     },
     {
       "id": 15,
