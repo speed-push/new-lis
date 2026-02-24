@@ -406,7 +406,7 @@
         "验证 Prompt 不会导致构建错误"
       ],
       "dependencies": [22],
-      "passes": false
+      "passes": true
     },
     {
       "id": 24,

@@ -616,3 +616,27 @@
 ### Notes:
 - AI SDK v6 的 `tool` 配置字段为 `inputSchema`（不是旧版 `parameters`）
 - AI SDK v6 `streamText` 使用 `stopWhen: stepCountIs(n)` 控制工具调用步数（不使用 `maxSteps`）
+
+## 2026-02-24 - Task 23: AI 系统提示词设计
+
+### What was done:
+- 新建 `src/lib/ai-prompts.ts`，集中管理系统提示词 `LIS_SYSTEM_PROMPT`
+- Prompt 内容覆盖任务要求：
+  - 角色定义：LIS 智能助手，服务医护人员管理患者与检验单
+  - 能力边界：仅处理 LIS 相关数据操作，拒绝无关请求
+  - 工具调用规范：涉及真实数据时优先调用 tools，参数不足先追问
+  - 回复格式：查询结果表格化、操作结果结构化、统一中文回复
+- 更新 `src/app/api/chat/route.ts`：`system` 改为使用 `LIS_SYSTEM_PROMPT`
+
+### Files changed:
+- `src/lib/ai-prompts.ts`（新建）
+- `src/app/api/chat/route.ts`（改为引用系统提示词）
+- `task.json`（Task 23 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+
+### Notes:
+- Prompt 统一放在 `src/lib/ai-prompts.ts`，后续可按任务继续扩展
+- route.ts 中仅保留调用逻辑，减少提示词散落导致的维护成本
