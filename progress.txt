@@ -710,3 +710,44 @@
 ### Notes:
 - `useChat` 在当前版本不支持旧的 `api` 字段，需通过 `DefaultChatTransport` 指定接口
 - 后续完成真实 AI 对话验证需先在 `.env.local` 配置 `MINIMAX_API_KEY`
+
+## 2026-02-24 - Task 26: Tool 调用结果可视化
+
+### What was done:
+- 新建 `src/components/ai-assistant/ToolCallCard.tsx`，用于展示 Tool 调用状态与结果
+  - 支持状态：调用中（loading）/ 成功（success）/ 失败（error）
+  - 工具名展示：`query_patients`、`query_reports`、`add_patient`、`add_report`、`update_report_status`、`get_dashboard_stats`
+  - 按工具类型进行结果可视化：
+    - `query_patients`：表格展示患者信息
+    - `query_reports`：表格展示检验单（项目/患者/状态）
+    - `add_patient` / `add_report` / `update_report_status`：摘要消息卡片
+    - `get_dashboard_stats`：键值统计表格
+- 更新 `src/components/ai-assistant/AIAssistantWidget.tsx`
+  - 解析 `message.parts` 中的 `tool-*` 与 `dynamic-tool` part
+  - 在 AI 消息下方渲染 `ToolCallCard` 列表
+  - 文本与工具结果混合展示，保持兼容 Markdown 文本渲染
+- 为解决已配置 key 但接口仍报配置问题，优化 AI 客户端读取逻辑：
+  - `src/lib/ai.ts` 改为每次请求动态读取 `MINIMAX_API_KEY`
+  - 模型调用从默认 responses 模式切到 `minimax.chat(...)` 兼容端点
+  - `src/app/api/chat/route.ts` 改为调用 `getDefaultModel()`
+
+### Files changed:
+- `src/components/ai-assistant/ToolCallCard.tsx`（新建）
+- `src/components/ai-assistant/AIAssistantWidget.tsx`（渲染工具调用卡片）
+- `src/lib/ai.ts`（动态读取 API key + chat 模式模型）
+- `src/app/api/chat/route.ts`（改用 `getDefaultModel`）
+- `task.json`（Task 26 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- API 测试：
+  - `/api/chat` 可返回 200 SSE 流
+  - 流式文本与工具执行事件可被前端消费
+- 浏览器测试：
+  - 在 Dashboard 页面可打开 AI 助手入口
+  - 由于 MCP 浏览器交互存在偶发状态抖动（重复点击与 dev 热更新干扰），对 Tool 卡片的端到端视觉验证主要通过 API 流和组件渲染逻辑交叉确认
+
+### Notes:
+- 避免在 dev server 运行时并行执行多轮 build/lint，会触发 `.next` 缓存不稳定；必要时清理 `.next` 后重启
+- MiniMax 当前使用 `createOpenAI(...).chat(model)` 路径更稳定

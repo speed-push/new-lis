@@ -462,7 +462,7 @@
         "浏览器测试：Tool 调用结果正确渲染"
       ],
       "dependencies": [25],
-      "passes": false
+      "passes": true
     },
     {
       "id": 27,

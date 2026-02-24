@@ -1,5 +1,5 @@
 import { type UIMessage, streamText, convertToModelMessages, stepCountIs } from "ai";
-import { DEFAULT_MODEL, isAIConfigured } from "@/lib/ai";
+import { getDefaultModel, isAIConfigured } from "@/lib/ai";
 import { aiTools } from "@/lib/ai-tools";
 import { LIS_SYSTEM_PROMPT } from "@/lib/ai-prompts";
 import { getSession } from "@/lib/get-session";
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
-    model: DEFAULT_MODEL,
+    model: getDefaultModel(),
     system: LIS_SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     tools: aiTools,

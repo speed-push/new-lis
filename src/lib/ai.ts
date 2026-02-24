@@ -1,14 +1,18 @@
 import { createOpenAI } from "@ai-sdk/openai";
 
-const apiKey = process.env.MINIMAX_API_KEY;
-
-export const minimax = createOpenAI({
-  baseURL: "https://api.minimax.chat/v1",
-  apiKey: apiKey || "sk-placeholder",
-});
-
-export const DEFAULT_MODEL = minimax("MiniMax-Text-01");
+function getApiKey() {
+  return process.env.MINIMAX_API_KEY?.trim();
+}
 
 export function isAIConfigured(): boolean {
-  return !!apiKey && apiKey.length > 0;
+  const apiKey = getApiKey();
+  return Boolean(apiKey && apiKey.length > 0);
+}
+
+export function getDefaultModel() {
+  const minimax = createOpenAI({
+    baseURL: "https://api.minimax.chat/v1",
+    apiKey: getApiKey() || "sk-placeholder",
+  });
+  return minimax.chat("MiniMax-M2.5");
 }

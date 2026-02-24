@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
+import { ToolCallCard } from "@/components/ai-assistant/ToolCallCard";
 import { cn } from "@/lib/utils";
 
 function getMessageText(message: { parts?: Array<{ type: string; text?: string }> }) {
@@ -27,6 +28,20 @@ function getMessageText(message: { parts?: Array<{ type: string; text?: string }
     .filter((part) => part.type === "text" && typeof part.text === "string")
     .map((part) => part.text)
     .join("\n");
+}
+
+function isToolPart(
+  part: { type: string } & Record<string, unknown>
+): part is {
+  type: string;
+  state: string;
+  toolCallId: string;
+  input?: unknown;
+  output?: unknown;
+  errorText?: string;
+  toolName?: string;
+} {
+  return part.type === "dynamic-tool" || part.type.startsWith("tool-");
 }
 
 export function AIAssistantWidget() {
@@ -119,9 +134,16 @@ export function AIAssistantWidget() {
               )}
 
               {messages.map((message) => {
-                const text = getMessageText(message);
-                if (!text) return null;
                 const isUser = message.role === "user";
+                const text = getMessageText(message);
+                const rawParts = (
+                  message as unknown as {
+                    parts?: Array<{ type: string } & Record<string, unknown>>;
+                  }
+                ).parts ?? [];
+                const toolParts = rawParts.filter(isToolPart);
+                const hasContent = text || toolParts.length > 0;
+                if (!hasContent) return null;
                 return (
                   <div
                     key={message.id}
@@ -135,7 +157,7 @@ export function AIAssistantWidget() {
                           : "border bg-card text-card-foreground"
                       )}
                     >
-                      {isUser ? (
+                      {isUser && text ? (
                         text
                       ) : (
                         <ReactMarkdown
@@ -160,6 +182,14 @@ export function AIAssistantWidget() {
                         >
                           {text}
                         </ReactMarkdown>
+                      )}
+
+                      {!isUser && toolParts.length > 0 && (
+                        <div className="mt-2 space-y-2">
+                          {toolParts.map((part) => (
+                            <ToolCallCard key={part.toolCallId} part={part} />
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
