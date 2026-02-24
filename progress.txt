@@ -490,3 +490,32 @@
 - 患者选择使用 Command + Popover 组合，支持搜索患者列表
 - 详情使用 Sheet 侧滑面板，点击表格行触发
 - 状态变更通过 PUT /api/reports/[id] 实现
+
+---
+
+## 2026-02-24 - Task 19: 系统设置页面
+
+### What was done:
+- 创建 `src/app/dashboard/settings/page.tsx`（Server Component）：获取 session 判断角色，admin 角色加载用户列表
+- 创建 `src/components/settings/SettingsTabs.tsx`（Client Component）：三个 Tabs
+  - 基本设置：系统名称输入框 + 主题色选择（占位功能，4 色圆形按钮）
+  - AI 助手：模型提供商、API Base URL、API Key 掩码展示、功能状态
+  - 用户管理（仅 admin 可见）：用户表格（姓名、邮箱、角色 Badge、创建时间）
+
+### Files changed:
+- src/app/dashboard/settings/page.tsx（新建）
+- src/components/settings/SettingsTabs.tsx（新建）
+- task.json（Task 19 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（Playwright MCP）：
+  - 基本设置 Tab 正常渲染，系统名称和主题色选项显示 ✅
+  - AI 助手 Tab 展示模型配置信息 ✅
+  - 用户管理 Tab 显示 2 个用户，角色 Badge 颜色区分 ✅
+  - Tab 切换流畅 ✅
+
+### Notes:
+- 用户管理 Tab 仅 admin 角色可见，通过 server-side session 控制
+- 主题色功能为占位设计，后续实现
