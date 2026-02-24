@@ -152,7 +152,7 @@
         "验证所有端点：pnpm run build 成功"
       ],
       "dependencies": [6, 7],
-      "passes": false
+      "passes": true
     },
     {
       "id": 10,

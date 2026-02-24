@@ -184,6 +184,27 @@
 
 ---
 
+## 2026-02-24 - Task 9: TestReport CRUD API
+
+### What was done:
+- 创建 src/app/api/reports/route.ts：GET 分页（page、pageSize）+ 按 patientId、status 筛选，include patient.name；POST 使用 createReportSchema 校验并新增检验单（默认 status: pending），创建前校验患者存在
+- 创建 src/app/api/reports/[id]/route.ts：GET 单个检验单详情（include patient）；PUT 使用 updateReportSchema 校验并更新 status、resultData；DELETE 删除检验单
+- 所有返回检验单的接口均携带 patient 信息（列表为 patient.name，详情为完整 patient）
+
+### Files changed:
+- src/app/api/reports/route.ts（新建）
+- src/app/api/reports/[id]/route.ts（新建）
+- task.json（Task 9 passes 设为 true）
+
+### Testing:
+- pnpm run build 成功，路由 /api/reports、/api/reports/[id] 已出现在构建结果中
+
+### Notes:
+- 分页默认 pageSize=10，最大 100；筛选参数 patientId、status 为可选
+- 新增检验单时未传 status，固定为 "pending"
+
+---
+
 ## Template for New Entries
 
 ```
