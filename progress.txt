@@ -451,3 +451,42 @@
 - PatientTable 是 Client Component，通过 fetch 调用 /api/patients API
 - 搜索为实时搜索（onChange），每次输入自动重置到第 1 页
 - Dialog 的 aria-describedby 警告来自 Radix UI，不影响功能
+
+---
+
+## 2026-02-24 - Task 18: 检验单管理页面
+
+### What was done:
+- 创建 `src/app/dashboard/reports/page.tsx`：检验单管理页面入口
+- 创建 `src/components/reports/ReportTable.tsx`：数据表格组件
+  - 表格列：检验项目、患者姓名、样本类型、状态（Badge 颜色区分）、送检医生、创建时间、操作
+  - 状态 Badge 颜色：待检验(黄)、检验中(蓝)、已完成(绿)、异常(红)
+  - 按状态 Tabs 筛选（全部/待检验/检验中/已完成/异常）
+  - 状态变更：行内 Select 下拉切换状态
+  - 查看详情：点击行弹出 Sheet 侧滑面板
+  - 分页、Skeleton 加载态、空状态占位
+  - AlertDialog 删除确认
+- 创建 `src/components/reports/ReportFormDialog.tsx`：新增/编辑弹窗
+  - 患者选择：Command + Popover 搜索下拉（输入姓名搜索患者）
+  - 样本类型 Select、检验项目 Input、送检医生 Input
+  - react-hook-form + Zod 校验
+
+### Files changed:
+- src/app/dashboard/reports/page.tsx（新建）
+- src/components/reports/ReportTable.tsx（新建）
+- src/components/reports/ReportFormDialog.tsx（新建）
+- task.json（Task 18 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（Playwright MCP）：
+  - 全量列表加载正常，22 条数据，分页 1/3 页 ✅
+  - Tab 筛选"异常"后只显示 5 条异常记录 ✅
+  - 状态 Badge 颜色区分正确 ✅
+  - 状态变更下拉、编辑/删除按钮正常渲染 ✅
+
+### Notes:
+- 患者选择使用 Command + Popover 组合，支持搜索患者列表
+- 详情使用 Sheet 侧滑面板，点击表格行触发
+- 状态变更通过 PUT /api/reports/[id] 实现

@@ -317,7 +317,7 @@
         "浏览器测试：CRUD + 筛选 + 状态变更全流程正常"
       ],
       "dependencies": [9, 15],
-      "passes": false
+      "passes": true
     },
     {
       "id": 19,
