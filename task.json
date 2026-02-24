@@ -444,7 +444,7 @@
         "浏览器测试：聊天窗展开/收起正常，消息发送和展示正常"
       ],
       "dependencies": [24, 20],
-      "passes": false
+      "passes": true
     },
     {
       "id": 26,

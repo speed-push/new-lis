@@ -672,3 +672,41 @@
 ### Notes:
 - 当前限流为进程内存级，重启服务后计数会重置
 - 以用户邮箱做限流 key，后续可按需求扩展到用户 ID + IP 的组合策略
+
+## 2026-02-24 - Task 25: AIAssistantWidget 组件
+
+### What was done:
+- 安装前端依赖：
+  - `react-markdown`（Markdown 渲染）
+  - `@ai-sdk/react`（`useChat` Hook）
+- 新建 `src/components/ai-assistant/AIAssistantWidget.tsx`，实现：
+  - 右下角悬浮圆形入口按钮（固定定位 + 发光/呼吸动画）
+  - 点击展开聊天窗口（`380x520`），再次关闭收起
+  - 顶部区域：标题 + 清空对话按钮 + 关闭按钮
+  - 中间消息区：区分用户消息与 AI 消息样式
+  - AI 思考状态指示器（`Loader` + “思考中...”）
+  - AI 消息支持 Markdown 渲染（段落、列表、表格）
+  - 底部输入框 + 发送按钮（支持 Enter 发送、Shift+Enter 换行）
+  - 支持清空对话历史（`setMessages([])`）
+- 使用 `useChat` 对接 `/api/chat`：
+  - 采用 AI SDK v6/v3 兼容写法：`transport: new DefaultChatTransport({ api: "/api/chat" })`
+- 在 `src/app/dashboard/layout.tsx` 注入 `<AIAssistantWidget />`，使 Dashboard 全局可用
+
+### Files changed:
+- `package.json` / `pnpm-lock.yaml`（新增 `react-markdown`, `@ai-sdk/react`）
+- `src/components/ai-assistant/AIAssistantWidget.tsx`（新建）
+- `src/app/dashboard/layout.tsx`（接入组件）
+- `task.json`（Task 25 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（MCP）：
+  - 登录后可见右下角“打开 AI 助手”按钮
+  - 点击可展开聊天窗，关闭按钮可收起
+  - 输入并发送消息后，进入“思考中...”状态，发送按钮禁用
+  - 由于当前未配置 `MINIMAX_API_KEY`，回复阶段停留在加载态（符合后端配置校验行为）
+
+### Notes:
+- `useChat` 在当前版本不支持旧的 `api` 字段，需通过 `DefaultChatTransport` 指定接口
+- 后续完成真实 AI 对话验证需先在 `.env.local` 配置 `MINIMAX_API_KEY`
