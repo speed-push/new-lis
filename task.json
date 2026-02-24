@@ -223,7 +223,7 @@
         "验证中间件生效：未登录访问 /dashboard 被重定向"
       ],
       "dependencies": [11],
-      "passes": false
+      "passes": true
     },
     {
       "id": 14,

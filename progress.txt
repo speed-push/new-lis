@@ -278,3 +278,27 @@
 
 ### Notes:
 - 会话对象已包含 `session.user.id`、`session.user.role`、`session.userId`、`session.role`，后续中间件和页面可直接复用
+
+---
+
+## 2026-02-24 - Task 13: 路由保护中间件
+
+### What was done:
+- 创建 `src/middleware.ts`，统一处理页面与 API 鉴权
+- 保护页面路由：`/dashboard/*` 未登录重定向到 `/login?callbackUrl=...`
+- 保护 API 路由：`/api/patients/*`、`/api/reports/*`、`/api/chat/*` 未认证返回 `401` JSON
+- 已登录访问 `/login` 时重定向到 `/dashboard`
+- 由于 Edge Runtime 限制，改为在 middleware 中使用 `getToken` 读取 JWT，避免直接引入 Prisma/bcrypt 导致运行时错误
+
+### Files changed:
+- src/middleware.ts（新建）
+- task.json（Task 13 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过（Middleware 正常构建）
+- `curl http://localhost:3004/dashboard`：返回 `307`，跳转到 `/login?callbackUrl=%2Fdashboard`
+- `curl http://localhost:3004/api/patients`：返回 `401`
+
+### Notes:
+- NextAuth + Prisma 场景下，middleware 必须走 Edge 兼容路径（`next-auth/jwt`），不要在 middleware 直接引入数据库访问代码
