@@ -411,3 +411,43 @@
 ### Notes:
 - 今日检验量为 0 是正确的，因为种子数据 createdAt 为前一天
 - 统计数据来自 Prisma 直接查询，Server Component 无需额外 API 调用
+
+---
+
+## 2026-02-24 - Task 17: 患者管理页面
+
+### What was done:
+- 创建 `src/app/dashboard/patients/page.tsx`：患者管理页面入口
+- 创建 `src/components/patients/PatientTable.tsx`：数据表格组件
+  - 表格列：姓名、性别、年龄、手机号、创建时间、操作（编辑/删除）
+  - 顶部搜索栏：姓名模糊搜索（实时搜索，输入即搜）
+  - 顶部新增按钮
+  - 分页控件（上一页/下一页 + 页码显示）
+  - 加载状态：Skeleton 骨架屏
+  - 空状态：UserX 图标 + 提示文本
+- 创建 `src/components/patients/PatientFormDialog.tsx`：新增/编辑弹窗
+  - 使用 react-hook-form + Zod 校验（createPatientSchema）
+  - 编辑模式自动回填表单数据
+  - 性别使用 Select 组件
+- 删除患者：AlertDialog 二次确认弹窗，提示级联删除检验单
+- react-hook-form 和 @hookform/resolvers 已预装，AlertDialog 组件已存在
+
+### Files changed:
+- src/app/dashboard/patients/page.tsx（新建）
+- src/components/patients/PatientTable.tsx（新建）
+- src/components/patients/PatientFormDialog.tsx（新建）
+- task.json（Task 17 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（Playwright MCP）：
+  - 列表加载正常，显示 11 条数据，分页 1/2 页 ✅
+  - 新增患者"测试患者"成功，列表刷新显示 12 条 ✅
+  - 编辑改名为"测试患者已编辑"成功，列表实时更新 ✅
+  - 删除"测试患者已编辑"成功（AlertDialog 确认后），列表恢复 11 条 ✅
+
+### Notes:
+- PatientTable 是 Client Component，通过 fetch 调用 /api/patients API
+- 搜索为实时搜索（onChange），每次输入自动重置到第 1 页
+- Dialog 的 aria-describedby 警告来自 Radix UI，不影响功能

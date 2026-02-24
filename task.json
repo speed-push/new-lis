@@ -296,7 +296,7 @@
         "浏览器测试：CRUD 全流程操作正常"
       ],
       "dependencies": [8, 15],
-      "passes": false
+      "passes": true
     },
     {
       "id": 18,
