@@ -556,3 +556,35 @@
 - Sonner 固定 light 主题，后续如需 dark mode 可加入 ThemeProvider
 - EmptyState 组件支持自定义 icon、标题、描述、操作按钮，可在其他页面复用
 - 已有的 Skeleton loading 保持不变，各 Table 组件已有完善的 loading 骨架屏
+
+## 2026-02-24 - Task 21: AI SDK 与模型配置
+
+### What was done:
+- 安装 ai@6.0.97 和 @ai-sdk/openai@3.0.31
+- 创建 src/lib/ai.ts：使用 createOpenAI 创建 MiniMax 兼容客户端
+  - baseURL 指向 https://api.minimax.chat/v1
+  - 读取 MINIMAX_API_KEY 环境变量
+  - 导出 DEFAULT_MODEL（MiniMax-Text-01）和 isAIConfigured() 检测函数
+- 创建 src/app/api/chat/route.ts：
+  - 使用 AI SDK v6 的 streamText + convertToModelMessages + toUIMessageStreamResponse
+  - 未配置 API Key 时返回 503 + 配置错误提示
+  - 已配置时进行流式对话
+  - system prompt 设定为 LIS 系统 AI 助理角色
+- .env.local 添加 MINIMAX_API_KEY 占位
+
+### Files changed:
+- package.json / pnpm-lock.yaml（新增 ai, @ai-sdk/openai 依赖）
+- src/lib/ai.ts（新建）
+- src/app/api/chat/route.ts（新建）
+- .env.local（添加 MINIMAX_API_KEY）
+- task.json（Task 21 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过，/api/chat 路由正确注册
+- API 测试：未登录 → 401；已登录 + 无 API Key → 503 配置错误提示
+
+### Notes:
+- AI SDK v6 不再支持 createOpenAI 的 compatibility 选项
+- MiniMax API 兼容 OpenAI 格式，直接用 @ai-sdk/openai 即可
+- 后续 Task 22 将在 route.ts 中注册 AI Tools
