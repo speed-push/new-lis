@@ -206,7 +206,7 @@
         "浏览器测试：页面正确渲染，登录流程正常"
       ],
       "dependencies": [11],
-      "passes": false
+      "passes": true
     },
     {
       "id": 13,

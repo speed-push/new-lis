@@ -302,3 +302,31 @@
 
 ### Notes:
 - NextAuth + Prisma 场景下，middleware 必须走 Edge 兼容路径（`next-auth/jwt`），不要在 middleware 直接引入数据库访问代码
+
+---
+
+## 2026-02-24 - Task 12: 登录页面
+
+### What was done:
+- 创建 `src/app/login/page.tsx`：居中卡片布局，使用 react-hook-form + Zod + Shadcn UI
+- 使用 `signIn('credentials', { redirect: false })` 调用 NextAuth 认证
+- 登录失败显示中文错误提示"邮箱或密码错误"
+- 登录成功跳转到 `/dashboard`
+- 创建 `src/app/dashboard/page.tsx` 最小占位页（供登录跳转验证）
+- 修改 `src/app/page.tsx` 根路由重定向到 `/login`
+
+### Files changed:
+- src/app/login/page.tsx（新建）
+- src/app/dashboard/page.tsx（新建）
+- src/app/page.tsx（修改为重定向）
+- task.json（Task 12 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（cursor-ide-browser MCP）：
+  - 错误登录 → 显示"邮箱或密码错误" ✅
+  - 正确登录 → 跳转 /dashboard 显示"仪表盘" ✅
+
+### Notes:
+- react-hook-form 的 `register` 方式配合浏览器自动化兼容性优于 FormField/FormControl 方式
