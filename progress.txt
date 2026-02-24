@@ -386,3 +386,28 @@
 ### Notes:
 - 侧边栏折叠状态由 DashboardShell（Client Component）管理
 - 移动端侧边栏使用 Shadcn Sheet，点击导航项后自动关闭
+
+---
+
+## 2026-02-24 - Task 16: 仪表盘首页
+
+### What was done:
+- 重写 `src/app/dashboard/page.tsx` 为 Server Component，直接查询 Prisma 获取统计数据
+- 顶部 4 张统计卡片（Shadcn Card）：今日检验量、待检验数、患者总数、异常报告数
+- 每张卡片使用不同颜色图标区分：蓝色（FlaskConical）、黄色（Clock）、绿色（Users）、红色（AlertTriangle）
+- 底部最近检验单列表（最新 5 条，Shadcn Table），包含检验项目、患者姓名、样本类型、状态 Badge、送检医生、创建时间
+- 状态 Badge 颜色区分：待检验(黄)、检验中(蓝)、已完成(绿)、异常(红)
+- 使用 Promise.all 并行查询 5 条数据库统计，性能优良
+
+### Files changed:
+- src/app/dashboard/page.tsx（重写）
+- task.json（Task 16 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（Playwright MCP）：登录后 Dashboard 正确展示统计卡片（今日检验量 0、待检验数 6、患者总数 11、异常报告数 5）和最近 5 条检验单数据
+
+### Notes:
+- 今日检验量为 0 是正确的，因为种子数据 createdAt 为前一天
+- 统计数据来自 Prisma 直接查询，Server Component 无需额外 API 调用

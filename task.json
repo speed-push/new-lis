@@ -273,7 +273,7 @@
         "浏览器测试：数据正确展示，统计数字准确"
       ],
       "dependencies": [15],
-      "passes": false
+      "passes": true
     },
     {
       "id": 17,
