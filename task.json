@@ -421,7 +421,7 @@
         "验证认证和限流功能正常"
       ],
       "dependencies": [23],
-      "passes": false
+      "passes": true
     },
     {
       "id": 25,

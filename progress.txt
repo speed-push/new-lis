@@ -640,3 +640,35 @@
 ### Notes:
 - Prompt 统一放在 `src/lib/ai-prompts.ts`，后续可按任务继续扩展
 - route.ts 中仅保留调用逻辑，减少提示词散落导致的维护成本
+
+## 2026-02-24 - Task 24: AI 接口安全与限流
+
+### What was done:
+- 在 `src/app/api/chat/route.ts` 增加接口内认证校验：
+  - 通过 `getSession()` 获取当前用户
+  - 无会话或无用户邮箱时返回 `401`，错误信息为“未认证”
+- 新建 `src/lib/chat-rate-limit.ts`，实现内存级限流：
+  - 以用户邮箱为 key 进行计数
+  - 时间窗口：60 秒
+  - 配额：每窗口最多 20 次请求
+  - 超限返回 `429 Too Many Requests`
+- 在 Chat API 中接入限流逻辑：
+  - 超限时返回 `Retry-After`、`X-RateLimit-Limit`、`X-RateLimit-Remaining` 响应头
+  - 正常响应与 503（未配置 AI key）响应也附带剩余额度头信息
+
+### Files changed:
+- `src/app/api/chat/route.ts`（新增 session 校验与限流校验）
+- `src/lib/chat-rate-limit.ts`（新建，内存限流实现）
+- `task.json`（Task 24 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- API 手动测试（PowerShell）：
+  - 未认证请求 `POST /api/chat` → `401`
+  - 已认证请求第 1 次（未配置 AI key）→ `503`
+  - 已认证请求第 21 次（同一分钟）→ `429`
+
+### Notes:
+- 当前限流为进程内存级，重启服务后计数会重置
+- 以用户邮箱做限流 key，后续可按需求扩展到用户 ID + IP 的组合策略
