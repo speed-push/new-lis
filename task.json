@@ -352,7 +352,7 @@
         "验证 pnpm run build 成功"
       ],
       "dependencies": [17, 18],
-      "passes": false
+      "passes": true
     },
     {
       "id": 21,

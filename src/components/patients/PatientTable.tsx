@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import { Plus, Search, Pencil, Trash2, UserX } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -103,9 +105,17 @@ export function PatientTable() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await fetch(`/api/patients/${deleteTarget.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/patients/${deleteTarget.id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(`患者「${deleteTarget.name}」已删除`);
+      } else {
+        toast.error(json.error ?? "删除失败");
+      }
       setDeleteTarget(null);
       fetchPatients(page, search);
+    } catch {
+      toast.error("网络异常，请检查后重试");
     } finally {
       setDeleting(false);
     }
@@ -142,13 +152,13 @@ export function PatientTable() {
           ))}
         </div>
       ) : patients.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <UserX className="mb-3 h-12 w-12" />
-          <p className="text-lg font-medium">暂无患者数据</p>
-          <p className="mt-1 text-sm">
-            {search ? "未找到匹配的患者，请更换关键词" : "点击「新增患者」添加第一条记录"}
-          </p>
-        </div>
+        <EmptyState
+          icon={UserX}
+          title="暂无患者数据"
+          description={search ? "未找到匹配的患者，请更换关键词" : undefined}
+          actionLabel={search ? undefined : "新增患者"}
+          onAction={search ? undefined : handleAdd}
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

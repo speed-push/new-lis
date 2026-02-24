@@ -36,6 +36,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { ChevronsUpDown, Check } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface PatientOption {
@@ -119,31 +120,41 @@ export function ReportFormDialog({
   }, [patientSearch, patientOpen, searchPatients]);
 
   const onSubmit = async (values: CreateReportInput) => {
-    if (isEditing) {
-      const res = await fetch(`/api/reports/${report.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: undefined,
-          resultData: undefined,
-        }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        onOpenChange(false);
-        onSuccess();
+    try {
+      if (isEditing) {
+        const res = await fetch(`/api/reports/${report.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: undefined,
+            resultData: undefined,
+          }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          toast.success("检验单已更新");
+          onOpenChange(false);
+          onSuccess();
+        } else {
+          toast.error(json.error ?? "更新失败，请重试");
+        }
+      } else {
+        const res = await fetch("/api/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        });
+        const json = await res.json();
+        if (json.success) {
+          toast.success("检验单已成功创建");
+          onOpenChange(false);
+          onSuccess();
+        } else {
+          toast.error(json.error ?? "创建失败，请重试");
+        }
       }
-    } else {
-      const res = await fetch("/api/reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      const json = await res.json();
-      if (json.success) {
-        onOpenChange(false);
-        onSuccess();
-      }
+    } catch {
+      toast.error("网络异常，请检查后重试");
     }
   };
 

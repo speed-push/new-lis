@@ -519,3 +519,40 @@
 ### Notes:
 - 用户管理 Tab 仅 admin 角色可见，通过 server-side session 控制
 - 主题色功能为占位设计，后续实现
+
+## 2026-02-24 - Task 20: 全局 UI 优化
+
+### What was done:
+- 在根 layout.tsx 中添加 Sonner Toaster 组件（richColors + top-right 位置）
+- 简化 sonner.tsx 去除 next-themes 依赖，固定 light 主题
+- 所有 CRUD 操作添加 Toast 提示：
+  - PatientFormDialog: 新增/编辑成功/失败 Toast
+  - PatientTable: 删除成功/失败 Toast
+  - ReportFormDialog: 新增/编辑成功/失败 Toast
+  - ReportTable: 删除成功/失败 + 状态变更 Toast
+- 创建通用 EmptyState 组件（icon + title + description + 操作按钮）
+- PatientTable 和 ReportTable 的空状态替换为 EmptyState 组件，空状态时展示操作按钮引导用户
+- 统一主题色为医疗蓝（oklch(0.488 0.243 264.376)）：
+  - primary / ring / sidebar-primary / secondary / accent 全部调整为蓝色系
+  - 按钮、选中态、焦点环均为医疗蓝
+  - 保持白色背景 + 灰色辅助文字
+
+### Files changed:
+- src/app/layout.tsx（添加 Toaster）
+- src/components/ui/sonner.tsx（简化，移除 useTheme 依赖）
+- src/app/globals.css（主题色 → 医疗蓝）
+- src/components/patients/PatientFormDialog.tsx（Toast 提示）
+- src/components/patients/PatientTable.tsx（Toast + EmptyState）
+- src/components/reports/ReportFormDialog.tsx（Toast 提示）
+- src/components/reports/ReportTable.tsx（Toast + EmptyState）
+- src/components/ui/empty-state.tsx（新建通用空状态组件）
+- task.json（Task 20 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过，无错误
+- `pnpm run build` 通过，所有页面正常构建
+
+### Notes:
+- Sonner 固定 light 主题，后续如需 dark mode 可加入 ThemeProvider
+- EmptyState 组件支持自定义 icon、标题、描述、操作按钮，可在其他页面复用
+- 已有的 Skeleton loading 保持不变，各 Table 组件已有完善的 loading 骨架屏

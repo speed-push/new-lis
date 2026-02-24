@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import { Plus, FileX2, Pencil, Trash2 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -124,21 +126,40 @@ export function ReportTable() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await fetch(`/api/reports/${deleteTarget.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/reports/${deleteTarget.id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("检验单已删除");
+      } else {
+        toast.error(json.error ?? "删除失败");
+      }
       setDeleteTarget(null);
       fetchReports(page, statusFilter);
+    } catch {
+      toast.error("网络异常，请检查后重试");
     } finally {
       setDeleting(false);
     }
   };
 
   const handleStatusChange = async (report: Report, newStatus: string) => {
-    await fetch(`/api/reports/${report.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: newStatus }),
-    });
-    fetchReports(page, statusFilter);
+    try {
+      const res = await fetch(`/api/reports/${report.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const json = await res.json();
+      const label = STATUS_CONFIG[newStatus]?.label ?? newStatus;
+      if (json.success) {
+        toast.success(`状态已更新为「${label}」`);
+      } else {
+        toast.error(json.error ?? "状态更新失败");
+      }
+      fetchReports(page, statusFilter);
+    } catch {
+      toast.error("网络异常，请检查后重试");
+    }
   };
 
   const handleFormSuccess = () => {
@@ -172,13 +193,13 @@ export function ReportTable() {
           ))}
         </div>
       ) : reports.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <FileX2 className="mb-3 h-12 w-12" />
-          <p className="text-lg font-medium">暂无检验单数据</p>
-          <p className="mt-1 text-sm">
-            {statusFilter ? "当前筛选条件下无数据" : "点击「新增检验单」添加第一条记录"}
-          </p>
-        </div>
+        <EmptyState
+          icon={FileX2}
+          title="暂无检验单数据"
+          description={statusFilter ? "当前筛选条件下无数据" : undefined}
+          actionLabel={statusFilter ? undefined : "新增检验单"}
+          onAction={statusFilter ? undefined : handleAdd}
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

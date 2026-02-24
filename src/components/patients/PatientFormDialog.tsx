@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import {
   createPatientSchema,
   type CreatePatientInput,
@@ -75,16 +76,23 @@ export function PatientFormDialog({
     const url = isEditing ? `/api/patients/${patient.id}` : "/api/patients";
     const method = isEditing ? "PUT" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
 
-    const json = await res.json();
-    if (json.success) {
-      onOpenChange(false);
-      onSuccess();
+      const json = await res.json();
+      if (json.success) {
+        toast.success(isEditing ? "患者信息已更新" : "患者已成功添加");
+        onOpenChange(false);
+        onSuccess();
+      } else {
+        toast.error(json.error ?? "操作失败，请重试");
+      }
+    } catch {
+      toast.error("网络异常，请检查后重试");
     }
   };
 
