@@ -112,6 +112,17 @@ export function ReportTable() {
     fetchReports(page, statusFilter);
   }, [page, statusFilter, fetchReports]);
 
+  useEffect(() => {
+    const onDataMutated = (event: Event) => {
+      const detail = (event as CustomEvent<{ type?: string }>).detail;
+      if (detail?.type === "report") {
+        fetchReports(page, statusFilter);
+      }
+    };
+    window.addEventListener("data-mutated", onDataMutated);
+    return () => window.removeEventListener("data-mutated", onDataMutated);
+  }, [page, statusFilter, fetchReports]);
+
   const handleTabChange = (value: string) => {
     setStatusFilter(value);
     setPage(1);

@@ -86,6 +86,17 @@ export function PatientTable() {
     fetchPatients(page, search);
   }, [page, search, fetchPatients]);
 
+  useEffect(() => {
+    const onDataMutated = (event: Event) => {
+      const detail = (event as CustomEvent<{ type?: string }>).detail;
+      if (detail?.type === "patient") {
+        fetchPatients(page, search);
+      }
+    };
+    window.addEventListener("data-mutated", onDataMutated);
+    return () => window.removeEventListener("data-mutated", onDataMutated);
+  }, [page, search, fetchPatients]);
+
   const handleSearch = (value: string) => {
     setSearch(value);
     setPage(1);

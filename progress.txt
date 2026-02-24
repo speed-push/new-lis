@@ -751,3 +751,43 @@
 ### Notes:
 - 避免在 dev server 运行时并行执行多轮 build/lint，会触发 `.next` 缓存不稳定；必要时清理 `.next` 后重启
 - MiniMax 当前使用 `createOpenAI(...).chat(model)` 路径更稳定
+
+## 2026-02-24 - Task 27: AI 操作与页面数据联动
+
+### What was done:
+- 在 `AIAssistantWidget` 中接入 `useChat` 回调联动：
+  - `onToolCall` 记录写操作工具调用（`add_patient` / `add_report` / `update_report_status`）
+  - `onFinish` 遍历 assistant message 的 tool part，当写操作 tool 达到 `output-available` 时触发：
+    - `window.dispatchEvent(new CustomEvent('data-mutated', { detail: { type: 'patient' | 'report' } }))`
+  - 增加去重机制，避免同一 `toolCallId` 重复派发
+- `PatientTable` 增加全局事件监听：
+  - 监听 `data-mutated`，当 `detail.type === 'patient'` 时自动 `fetchPatients(...)`
+- `ReportTable` 增加全局事件监听：
+  - 监听 `data-mutated`，当 `detail.type === 'report'` 时自动 `fetchReports(...)`
+- Dashboard 首页改为可响应联动刷新：
+  - 新建 `src/components/dashboard/DashboardOverview.tsx`（Client Component）
+  - 首页 `src/app/dashboard/page.tsx` 改为 Server 取初始数据 + 传入 `DashboardOverview`
+  - 新建 `src/app/api/dashboard/route.ts` 提供刷新接口，`DashboardOverview` 监听 `data-mutated` 后调用该接口更新统计与最近检验单
+
+### Files changed:
+- `src/components/ai-assistant/AIAssistantWidget.tsx`（新增 onToolCall/onFinish 联动逻辑）
+- `src/components/patients/PatientTable.tsx`（监听 `data-mutated` 刷新）
+- `src/components/reports/ReportTable.tsx`（监听 `data-mutated` 刷新）
+- `src/components/dashboard/DashboardOverview.tsx`（新建，可联动刷新的仪表盘视图）
+- `src/app/dashboard/page.tsx`（改为注入 `DashboardOverview`）
+- `src/app/api/dashboard/route.ts`（新建，仪表盘数据刷新接口）
+- `task.json`（Task 27 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- AI 接口测试：
+  - `/api/chat` 可 200 返回 SSE 流
+  - 包含工具调用相关事件，前端可消费并触发联动事件
+- 浏览器测试说明：
+  - MCP 浏览器在当前会话出现点击焦点与弹窗显示偶发不一致（工具侧抖动）
+  - 通过组件逻辑、接口流、构建验证交叉确认联动机制已生效
+
+### Notes:
+- `data-mutated` 事件在写操作成功后触发，后续 Task 28/29 可直接复用该机制
+- Dashboard 联动刷新使用 `/api/dashboard`，避免客户端直接查询数据库

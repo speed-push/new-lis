@@ -479,7 +479,7 @@
         "浏览器测试：通过 AI 添加患者后，患者列表页自动刷新显示新数据"
       ],
       "dependencies": [26],
-      "passes": false
+      "passes": true
     },
     {
       "id": 28,

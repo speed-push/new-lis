@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import ReactMarkdown from "react-markdown";
@@ -47,8 +47,40 @@ function isToolPart(
 export function AIAssistantWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const writeToolCallsRef = useRef<Map<string, "patient" | "report">>(new Map());
+  const dispatchedToolCallsRef = useRef<Set<string>>(new Set());
   const { messages, sendMessage, status, setMessages, error } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
+    onToolCall: ({ toolCall }) => {
+      const mutationType =
+        toolCall.toolName === "add_patient"
+          ? "patient"
+          : toolCall.toolName === "add_report" || toolCall.toolName === "update_report_status"
+            ? "report"
+            : null;
+      if (mutationType) {
+        writeToolCallsRef.current.set(toolCall.toolCallId, mutationType);
+      }
+    },
+    onFinish: ({ message }) => {
+      const parts = (message as { parts?: Array<{ type: string; state?: string; toolCallId?: string }> }).parts ?? [];
+      for (const part of parts) {
+        if (!isToolPart(part)) continue;
+        if (part.state !== "output-available") continue;
+        if (!part.toolCallId) continue;
+        if (dispatchedToolCallsRef.current.has(part.toolCallId)) continue;
+
+        const mutationType = writeToolCallsRef.current.get(part.toolCallId);
+        if (!mutationType) continue;
+
+        window.dispatchEvent(
+          new CustomEvent("data-mutated", {
+            detail: { type: mutationType },
+          })
+        );
+        dispatchedToolCallsRef.current.add(part.toolCallId);
+      }
+    },
   });
 
   const isLoading = status !== "ready";
