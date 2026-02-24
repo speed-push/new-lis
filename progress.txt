@@ -222,3 +222,31 @@
 ### Notes:
 - [any relevant notes, decisions, or gotchas for future agents]
 ```
+
+---
+
+## 2026-02-24 - Task 10: API 单元测试基础
+
+### What was done:
+- 安装并配置 Vitest 测试栈：`vitest`、`@vitejs/plugin-react`、`@testing-library/react`、`@testing-library/jest-dom`
+- 新增 `vitest.config.ts`，配置 Node 测试环境、`tests/**/*.test.ts` 匹配规则和 `@/` 路径别名
+- 更新 `package.json` 脚本：新增 `test` 与 `test:watch`
+- 新增 Patient API 基础测试（正常分页查询 + 参数校验失败）
+- 新增 TestReport API 基础测试（筛选分页查询 + 参数校验失败）
+- 新增 Zod Schema 基础测试（合法/非法数据覆盖 patient、report、auth）
+
+### Files changed:
+- package.json
+- vitest.config.ts
+- tests/api/patients.test.ts
+- tests/api/reports.test.ts
+- tests/validations/schemas.test.ts
+- task.json（Task 10 passes 设为 true）
+
+### Testing:
+- `pnpm run test`：3 个测试文件全部通过（9/9）
+- `pnpm run lint`：无 ESLint 报错
+- `pnpm run build`：Next.js 构建成功
+
+### Notes:
+- API 路由测试中使用 `vi.hoisted` 处理 `vi.mock` 提升带来的初始化顺序问题，避免 `ReferenceError`

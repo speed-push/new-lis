@@ -170,7 +170,7 @@
         "验证 pnpm run test 全部通过"
       ],
       "dependencies": [8, 9],
-      "passes": false
+      "passes": true
     },
     {
       "id": 11,
