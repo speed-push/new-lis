@@ -389,7 +389,7 @@
         "验证 pnpm run build 成功"
       ],
       "dependencies": [21],
-      "passes": false
+      "passes": true
     },
     {
       "id": 23,

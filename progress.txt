@@ -588,3 +588,31 @@
 - AI SDK v6 不再支持 createOpenAI 的 compatibility 选项
 - MiniMax API 兼容 OpenAI 格式，直接用 @ai-sdk/openai 即可
 - 后续 Task 22 将在 route.ts 中注册 AI Tools
+
+## 2026-02-24 - Task 22: 定义 AI Tools（Function Calling）
+
+### What was done:
+- 新建 `src/lib/ai-tools.ts`，定义并导出 6 个 AI Tools：
+  - `query_patients`：按姓名关键词模糊查询患者（最多 10 条）
+  - `add_patient`：新增患者（name/age/gender/phone）
+  - `query_reports`：按 `patientId` 或 `patientName` 查询检验单（include patient）
+  - `add_report`：新增检验单（默认状态 `pending`）
+  - `update_report_status`：更新检验单状态
+  - `get_dashboard_stats`：聚合统计患者总数与各状态检验单数量
+- 所有 Tool 使用 `zod` 定义输入，并通过 Prisma (`@/lib/db`) 执行数据库读写
+- 更新 `src/app/api/chat/route.ts`，注册 `tools: aiTools`
+- 配置 `stopWhen: stepCountIs(5)`，允许模型进行多步工具调用（兼容 AI SDK v6）
+- 强化 system prompt，明确“需要数据操作时调用工具”
+
+### Files changed:
+- `src/lib/ai-tools.ts`（新建）
+- `src/app/api/chat/route.ts`（注册 tools + stopWhen）
+- `task.json`（Task 22 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+
+### Notes:
+- AI SDK v6 的 `tool` 配置字段为 `inputSchema`（不是旧版 `parameters`）
+- AI SDK v6 `streamText` 使用 `stopWhen: stepCountIs(n)` 控制工具调用步数（不使用 `maxSteps`）
