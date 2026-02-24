@@ -257,7 +257,7 @@
         "浏览器测试：布局正确渲染，导航可点击，侧边栏折叠正常"
       ],
       "dependencies": [14],
-      "passes": false
+      "passes": true
     },
     {
       "id": 16,

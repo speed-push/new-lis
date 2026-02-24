@@ -357,3 +357,32 @@
 ### Notes:
 - UserMenu 是 Client Component，通过 props 接收 name/role；dashboard page 是 Server Component 负责获取 session
 - signOut 的 callbackUrl 指向 /login，退出后会被重定向到 localhost:3000（NextAuth 默认 baseURL），需在后续任务中统一处理
+
+---
+
+## 2026-02-24 - Task 15: 后台布局组件
+
+### What was done:
+- 创建 `src/app/dashboard/layout.tsx`（Server Component）：从 session 获取用户信息传给 DashboardShell
+- 创建 `src/components/layout/Sidebar.tsx`：深色侧边栏，4 个导航项（仪表盘概览/患者管理/检验单管理/系统设置），当前页高亮，支持折叠/展开
+- 创建 `src/components/layout/Header.tsx`：顶部 Header 含面包屑标题 + UserMenu
+- 创建 `src/components/layout/MobileSidebar.tsx`：移动端 Sheet 抽屉式侧边栏
+- 创建 `src/components/layout/DashboardShell.tsx`：Client 组件管理折叠状态，组合 Sidebar + Header + children
+
+### Files changed:
+- src/app/dashboard/layout.tsx（新建）
+- src/app/dashboard/page.tsx（简化为纯内容）
+- src/components/layout/Sidebar.tsx（新建）
+- src/components/layout/Header.tsx（新建）
+- src/components/layout/MobileSidebar.tsx（新建）
+- src/components/layout/DashboardShell.tsx（新建）
+- task.json（Task 15 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试：登录后 dashboard 显示完整布局（深色侧边栏 + Header + 内容区），侧边栏折叠/展开正常，导航项可点击
+
+### Notes:
+- 侧边栏折叠状态由 DashboardShell（Client Component）管理
+- 移动端侧边栏使用 Shadcn Sheet，点击导航项后自动关闭
