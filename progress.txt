@@ -250,3 +250,31 @@
 
 ### Notes:
 - API 路由测试中使用 `vi.hoisted` 处理 `vi.mock` 提升带来的初始化顺序问题，避免 `ReferenceError`
+
+---
+
+## 2026-02-24 - Task 11: NextAuth.js 配置
+
+### What was done:
+- 安装 `next-auth@beta` 并接入 Credentials Provider
+- 创建 `src/lib/auth.ts`：实现 NextAuth 配置、`authorize` 中基于 Prisma 查询用户并用 bcrypt 校验密码
+- 配置 JWT Session 策略：在 token/session 中注入 `userId` 与 `role`
+- 创建 `src/app/api/auth/[...nextauth]/route.ts`，导出 NextAuth handlers
+- 新增 `src/types/next-auth.d.ts` 扩展 Session/JWT 类型，确保 TypeScript 严格模式下类型完整
+- 本地补充 `.env.local`（`NEXTAUTH_SECRET`、`NEXTAUTH_URL`）用于开发验证
+
+### Files changed:
+- package.json
+- pnpm-lock.yaml
+- src/lib/auth.ts（新建）
+- src/app/api/auth/[...nextauth]/route.ts（新建）
+- src/types/next-auth.d.ts（新建）
+- task.json（Task 11 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过，构建路由包含 `/api/auth/[...nextauth]`
+- 请求 `GET http://localhost:3000/api/auth/providers` 返回 200 且包含 `credentials` provider
+
+### Notes:
+- 会话对象已包含 `session.user.id`、`session.user.role`、`session.userId`、`session.role`，后续中间件和页面可直接复用

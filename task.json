@@ -188,7 +188,7 @@
         "验证 /api/auth/providers 返回正确配置"
       ],
       "dependencies": [6],
-      "passes": false
+      "passes": true
     },
     {
       "id": 12,
