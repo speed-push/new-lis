@@ -163,6 +163,27 @@
 
 ---
 
+## 2026-02-23 - Task 8: Patient CRUD API
+
+### What was done:
+- 创建 src/app/api/patients/route.ts：GET 分页（page、pageSize）+ 姓名模糊搜索（name）；POST 使用 createPatientSchema 校验并新增患者
+- 创建 src/app/api/patients/[id]/route.ts：GET 单个患者详情（include reports）；PUT 使用 updatePatientSchema 校验并更新；DELETE 删除患者（Schema 已配置 onDelete Cascade）
+- 统一错误响应 { success: false, error: string }，成功响应 { success: true, data: T } 或分页 { data, total, page, pageSize }
+- 动态路由使用 Next.js 15 的 params Promise 写法（await context.params）
+
+### Files changed:
+- src/app/api/patients/route.ts（新建）
+- src/app/api/patients/[id]/route.ts（新建）
+- task.json（Task 8 passes 设为 true）
+
+### Testing:
+- pnpm run build 成功，/api/patients 与 /api/patients/[id] 已出现在构建路由中
+
+### Notes:
+- 分页默认 pageSize=10，最大 100；姓名搜索使用 Prisma contains（LIKE %name%）
+
+---
+
 ## Template for New Entries
 
 ```
