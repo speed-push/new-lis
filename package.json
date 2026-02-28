@@ -12,11 +12,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:db:setup": "pnpm exec tsx tests/scripts/setup-test-db.ts",
+    "test:db:teardown": "pnpm exec tsx tests/scripts/teardown-test-db.ts",
+    "test:ci": "pnpm test && pnpm run test:cov && pnpm run test:e2e"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.31",
@@ -59,6 +64,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -67,8 +73,10 @@
     "@types/node": "25.3.0",
     "@types/react": "19.2.14",
     "@vitejs/plugin-react": "^5.1.4",
+    "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^9",
     "eslint-config-next": "15.1.0",
+    "jsdom": "^28.1.0",
     "postcss": "^8",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",

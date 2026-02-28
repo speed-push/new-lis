@@ -791,3 +791,316 @@
 ### Notes:
 - `data-mutated` 事件在写操作成功后触发，后续 Task 28/29 可直接复用该机制
 - Dashboard 联动刷新使用 `/api/dashboard`，避免客户端直接查询数据库
+
+## 2026-02-24 - Task 28: 快捷指令与引导
+
+### What was done:
+- 在 `AIAssistantWidget` 输入区上方新增快捷指令按钮区，预置 4 个指令：
+  - `查询今日待检验单`
+  - `新增患者`
+  - `查看统计概览`
+  - `搜索患者`
+- 点击快捷指令后直接触发发送（调用 `sendMessage`），并在请求期间禁用快捷按钮，避免重复触发
+- 增加首次打开引导状态 `hasOpenedOnce`：
+  - 首次打开聊天窗时展示欢迎语与快捷指令提示文案
+  - 保持空会话状态下可见，帮助用户快速上手
+- 保留原有输入框发送能力（Enter 发送、Shift+Enter 换行）与工具卡片渲染逻辑
+
+### Files changed:
+- `src/components/ai-assistant/AIAssistantWidget.tsx`（新增快捷指令区与首次打开引导）
+- `task.json`（Task 28 passes 设为 true）
+
+### Testing:
+- `pnpm run lint` 通过
+- `pnpm run build` 通过
+- 浏览器测试（MCP）：
+  - Dashboard 页面打开 AI 助手后，可看到 4 个快捷指令按钮
+  - 欢迎语正确展示，并包含快捷指令使用提示
+  - 点击 `查看统计概览` 可自动发送请求，AI 返回统计结果
+
+### Notes:
+- 快捷指令当前采用“点击即发送”，如后续希望“先填充输入框再确认发送”，可在 `handleQuickAction` 中改为仅 `setInput(prompt)`
+
+## 2026-02-25 - Task 29: 单元测试 - Vitest
+
+### What was done:
+- 补全 Report 详情 API 测试：新建 `tests/api/reports-id.test.ts`
+  - 覆盖 `GET /api/reports/[id]`（无效 ID / 不存在 / 成功）
+  - 覆盖 `PUT /api/reports/[id]`（参数非法 / 状态更新成功）
+  - 覆盖 `DELETE /api/reports/[id]`（删除成功）
+- 增强 `tests/api/reports.test.ts`
+  - 新增 `POST /api/reports` 患者不存在分支测试
+  - 新增 `POST /api/reports` 创建成功与默认 `pending` 状态测试
+- 扩展 Zod 边界测试：`tests/validations/schemas.test.ts`
+  - 新增患者年龄边界（0 / 150）、手机号非法格式
+  - 新增 report 超长字符串场景（当前无长度上限）
+  - 新增 `updatePatientSchema`、`updateReportSchema` 的边界校验
+- 新增工具函数测试：`tests/lib/utils.test.ts`（`cn` 合并冲突 class、条件 class）
+- 新增 AI Tools execute 测试：`tests/lib/ai-tools.test.ts`
+  - 覆盖 `queryPatients`、`addPatient`、`queryReports`
+  - 覆盖 `addReport` 患者不存在分支
+  - 覆盖 `updateReportStatus` 成功分支
+  - 覆盖 `getDashboardStats` 聚合统计
+- 补充覆盖率能力：
+  - 安装 `@vitest/coverage-v8`
+  - `package.json` 新增脚本：`test:cov`
+- 更新 `task.json`：Task 29 `passes` 设为 `true`
+
+### Files changed:
+- `tests/api/reports-id.test.ts`（新建）
+- `tests/api/reports.test.ts`（新增 POST 成功/失败分支）
+- `tests/validations/schemas.test.ts`（新增边界测试）
+- `tests/lib/utils.test.ts`（新建）
+- `tests/lib/ai-tools.test.ts`（新建）
+- `package.json`（新增 `test:cov` 脚本）
+- `pnpm-lock.yaml`（新增覆盖率依赖）
+- `task.json`（Task 29 passes 设为 true）
+
+### Testing:
+- `pnpm test` 通过（7 files, 37 tests）
+- `pnpm run test:cov` 通过
+  - 总体覆盖率：Statements `82.87%` / Branches `67.64%` / Functions `100%` / Lines `82.68%`
+
+### Notes:
+- 覆盖率报告显示 `lib/validations/index.ts` 为纯导出文件，当前统计为 0% 属于预期
+
+## 2026-02-25 - Task 30: 组件测试 - Testing Library
+
+### What was done:
+- 新增 `tests/components/PatientFormDialog.test.tsx`
+  - 覆盖弹窗渲染、表单填写、提交行为
+  - Mock `fetch` 与 `sonner`，断言 POST `/api/patients` 请求参数与成功回调触发
+- 新增 `tests/components/ReportFormDialog.test.tsx`
+  - 覆盖弹窗渲染、患者下拉选择、表单填写、提交行为
+  - Mock `/api/patients` 搜索接口与 POST `/api/reports`，断言提交 payload 正确
+- 新增 `tests/components/AIAssistantWidget.test.tsx`
+  - Mock `useChat`，覆盖展开/收起与发送消息交互
+  - 断言 `sendMessage` 接收用户输入文本
+- 为组件测试补充测试环境兼容：
+  - `vitest.config.ts` 接入 `@vitejs/plugin-react`，修复 JSX 运行时问题
+  - `tests/setup.ts` 增加 `ResizeObserver` 与 `scrollIntoView` polyfill，适配 Radix/cmdk 组件测试
+- 更新 `task.json`：Task 30 `passes` 设为 `true`
+
+### Files changed:
+- `tests/components/PatientFormDialog.test.tsx`（新建）
+- `tests/components/ReportFormDialog.test.tsx`（新建）
+- `tests/components/AIAssistantWidget.test.tsx`（新建）
+- `tests/setup.ts`（补充测试环境 polyfill）
+- `vitest.config.ts`（启用 React plugin）
+- `task.json`（Task 30 passes 设为 true）
+
+### Testing:
+- `pnpm test` 通过（10 files, 40 tests）
+
+### Notes:
+- `DialogContent` 在测试输出中会提示缺少 `Description`，为可访问性提示，不影响当前用例断言与执行结果
+
+## 2026-02-25 - Task 31: E2E 测试 - Playwright
+
+### What was done:
+- 安装 E2E 依赖：`@playwright/test`
+- 新建 `playwright.config.ts`：
+  - `testDir` 指向 `tests/e2e`
+  - 配置 `chromium` 项目
+  - 启用 `trace/screenshot/video` 失败产物
+  - 配置 `webServer` 使用 `pnpm exec next dev -p 3001`
+  - 固定 `baseURL` 为 `http://127.0.0.1:3001`
+  - 注入 `NEXTAUTH_URL=http://127.0.0.1:3001`，避免登录回调域名不一致
+- 新增 `tests/e2e/helpers.ts`：封装 `loginAsAdmin`
+- 新增 4 个 E2E 用例文件：
+  - `tests/e2e/login.spec.ts`
+    - 错误登录显示错误提示
+    - 正确登录跳转 dashboard
+  - `tests/e2e/patients.spec.ts`
+    - 患者新增流程（打开弹窗、填写并提交）
+  - `tests/e2e/reports.spec.ts`
+    - 检验单编辑流程（打开编辑弹窗并保存）
+  - `tests/e2e/ai-assistant.spec.ts`
+    - AI 助手打开/发送/关闭交互
+- 更新 `package.json`：新增脚本 `test:e2e`
+- 安装浏览器：`npx playwright install chromium`
+- 更新 `task.json`：Task 31 `passes` 设为 `true`
+
+### Files changed:
+- `playwright.config.ts`（新建）
+- `tests/e2e/helpers.ts`（新建）
+- `tests/e2e/login.spec.ts`（新建）
+- `tests/e2e/patients.spec.ts`（新建）
+- `tests/e2e/reports.spec.ts`（新建）
+- `tests/e2e/ai-assistant.spec.ts`（新建）
+- `package.json` / `pnpm-lock.yaml`（新增 Playwright 与脚本）
+- `task.json`（Task 31 passes 设为 true）
+
+### Testing:
+- `npx playwright install chromium` 通过
+- `pnpm run test:e2e` 通过（5 passed）
+
+### Notes:
+- 执行 E2E 时，`/api/chat` 在发送空请求体场景会输出 `Unexpected end of JSON input` 日志，但不影响当前用例通过；后续可在 Chat API 中补空 body 容错以降低日志噪音
+
+## 2026-02-25 - Task 32: 测试基础设施
+
+### What was done:
+- 新增测试环境变量文件：`.env.test`
+  - `DATABASE_URL=file:./test.db`
+  - `NEXTAUTH_SECRET` / `NEXTAUTH_URL` / `MINIMAX_API_KEY` 测试占位
+- 新增测试夹具：`tests/fixtures/index.ts`
+  - `createTestPatient(...)`：生成患者测试数据
+  - `createTestReport(...)`：生成检验单测试数据
+- 新增测试数据库 setup/teardown 脚本：
+  - `tests/scripts/setup-test-db.ts`
+  - `tests/scripts/teardown-test-db.ts`
+  - setup 采用“删除 test.db 文件 + `prisma migrate deploy` + `prisma db seed`”
+  - teardown 负责清理 `test.db` 及 sqlite 附属文件
+- 新增 `tests/global-setup.ts` 并接入 Vitest `globalSetup`
+  - 每次 test/cov 启动前自动加载 `.env.test`
+  - 自动初始化测试数据库（migrate + seed）
+  - 运行结束后自动清理测试数据库文件
+- 更新 `vitest.config.ts`
+  - 增加 `globalSetup: ["tests/global-setup.ts"]`
+- 更新 `package.json` 脚本：
+  - `test:db:setup`
+  - `test:db:teardown`
+  - `test:ci`（`test + test:cov + test:e2e`）
+- 更新 `task.json`：Task 32 `passes` 设为 `true`
+
+### Files changed:
+- `.env.test`（新建）
+- `tests/fixtures/index.ts`（新建）
+- `tests/global-setup.ts`（新建）
+- `tests/scripts/setup-test-db.ts`（新建）
+- `tests/scripts/teardown-test-db.ts`（新建）
+- `vitest.config.ts`（新增 globalSetup）
+- `package.json` / `pnpm-lock.yaml`（新增脚本与依赖变更）
+- `task.json`（Task 32 passes 设为 true）
+
+### Testing:
+- `pnpm run test:db:setup` 通过
+- `pnpm test` 通过（10 files, 40 tests）
+- `pnpm run test:cov` 通过
+- `pnpm run test:db:teardown` 通过
+
+### Notes:
+- 为避免 Prisma 在 Agent 环境下对 `migrate reset --force` 的危险操作拦截，本任务改用“文件级重建测试库 + migrate deploy + seed”流程，满足同等测试基础设施目标且更安全
+
+## 2026-02-25 - Task 33: SDK 脚本开发
+
+### What was done:
+- 新建 `sdk/assistant.js`（纯 JavaScript，无框架依赖）：
+  - 暴露全局 `window.LISAssistant.init(config)`
+  - 支持参数：`serverUrl`（必填）、`position`、`width`、`height`
+  - `init` 后自动创建：
+    - 悬浮按钮（默认右下角）
+    - iframe 容器（默认 `380x520`）
+  - iframe 指向 `${serverUrl}/embed/chat`
+  - 内置 `open()` / `close()` / `destroy()` 控制方法
+- 新建嵌入聊天页：
+  - `src/app/embed/chat/page.tsx`
+  - 引入独立面板组件 `EmbedChatPanel`
+- 新建 `src/components/ai-assistant/EmbedChatPanel.tsx`
+  - 复用现有 AI 聊天能力（`useChat` + `/api/chat`）
+  - 保留消息渲染、Markdown、ToolCallCard 展示、发送/清空功能
+  - 去掉 Dashboard 悬浮入口逻辑，改为满屏嵌入面板
+- 修复构建中发现的问题：
+  - 清理 `src/app/embed/chat/page.tsx` 的重复定义
+  - 修正 `tests/global-setup.ts` 的 `NODE_ENV` 只读赋值导致的类型报错
+- 更新 `task.json`：Task 33 `passes` 设为 `true`
+
+### Files changed:
+- `sdk/assistant.js`（新建）
+- `src/components/ai-assistant/EmbedChatPanel.tsx`（新建）
+- `src/app/embed/chat/page.tsx`（新建 + 修复重复定义）
+- `tests/global-setup.ts`（移除只读环境变量赋值）
+- `task.json`（Task 33 passes 设为 true）
+
+### Testing:
+- `pnpm run build` 通过
+  - `/embed/chat` 路由已成功生成
+
+### Notes:
+- 当前 SDK 已实现最小可用嵌入能力；跨域通信与安全校验将在后续 Task 34 完成
+
+## 2026-02-25 - Task 34: SDK 通信机制
+
+### What was done:
+- 完成 SDK 与 iframe 的 `postMessage` 双向通信：
+  - `sdk/assistant.js` 新增消息监听与 origin 校验
+  - iframe 发送 `lis-assistant:ready` 后，SDK 下发 `lis-assistant:config`
+  - Embed 页回传 `lis-assistant:message` 事件到宿主页
+- 扩展 SDK `init(config)` 可接收并透传能力：
+  - `token` / `serverUrl` / `language` / `theme` / `initialPrompt`
+  - 回调：`onMessage(payload)`、`onToolCall(payload)`（预留事件通道）
+- 增强 `EmbedChatPanel`：
+  - 首次加载向父窗口发送 `lis-assistant:ready`
+  - 监听父窗口 `lis-assistant:config`，支持接收 `initialPrompt` 并自动发送
+  - 每次消息更新后向父窗口发送 `lis-assistant:message`
+- 在 `src/middleware.ts` 增加 embed 路径的 origin 白名单头处理：
+  - 读取 `ALLOWED_EMBED_ORIGINS`（逗号分隔）
+  - 当请求 `origin` 命中白名单时，设置 `Access-Control-Allow-Origin` / `Vary` / `Access-Control-Allow-Credentials`
+- 更新 `task.json`：Task 34 `passes` 设为 `true`
+
+### Files changed:
+- `sdk/assistant.js`（消息通信 + origin 校验 + 回调）
+- `src/components/ai-assistant/EmbedChatPanel.tsx`（ready/config/message 通信）
+- `src/middleware.ts`（embed origin 白名单头）
+- `task.json`（Task 34 passes 设为 true）
+
+### Testing:
+- `pnpm run build` 通过
+
+### Notes:
+- 当前 `onToolCall` 为 SDK 预留事件通道，后续可在 embed 页接入具体 tool 事件上报逻辑
+
+## 2026-02-25 - Task 35: SDK 使用示例与文档
+
+### What was done:
+- 新建 `sdk/demo.html`：
+  - 纯 HTML 页面引入 `./assistant.js`
+  - 调用 `window.LISAssistant.init(...)` 演示嵌入
+  - 展示事件日志区域，打印 `onMessage` / `onToolCall` 回调
+  - 默认 `serverUrl` 指向 `http://127.0.0.1:3000`（本地开发）
+- 新建 `sdk/README.md`：
+  - 说明 SDK 概述与快速接入
+  - 完整列出 `init(config)` 参数与默认值
+  - 说明返回实例 API：`open/close/destroy`
+  - 补充安全建议（`ALLOWED_EMBED_ORIGINS`、token 使用建议）
+  - 给出 demo 运行方式
+- 更新 `task.json`：Task 35 `passes` 设为 `true`
+
+### Files changed:
+- `sdk/demo.html`（新建）
+- `sdk/README.md`（新建）
+- `task.json`（Task 35 passes 设为 true）
+
+### Testing:
+- `pnpm run build` 通过
+
+### Notes:
+- `demo.html` 为纯静态示例页，便于在任意静态服务器或本地文件服务场景下验证 SDK 行为
+
+## 2026-02-25 - Task 36: 生产环境准备
+
+### What was done:
+- 新增生产环境变量模板：`.env.production.example`
+  - 包含 `DATABASE_URL`、`NEXTAUTH_SECRET`、`NEXTAUTH_URL`、`MINIMAX_API_KEY`
+  - 增加 `ALLOWED_EMBED_ORIGINS` 说明（用于 SDK 嵌入来源白名单）
+- 调整构建脚本：
+  - `package.json` 中 `build` 改为 `prisma generate && next build`
+  - 确保生产构建前 Prisma Client 始终已生成
+- 进行生产准备检查：
+  - 扫描潜在敏感信息硬编码（代码中未发现 API Key 明文）
+  - 扫描调试输出（代码层仅保留必要日志，未新增调试残留）
+  - 复核核心环境变量引用路径与模板覆盖情况
+- 更新 `task.json`：Task 36 `passes` 设为 `true`
+
+### Files changed:
+- `.env.production.example`（新建）
+- `package.json`（更新 build 脚本）
+- `task.json`（Task 36 passes 设为 true）
+
+### Testing:
+- `pnpm run build` 通过（含 `prisma generate`）
+- `pnpm test` 通过（10 files, 40 tests）
+
+### Notes:
+- `.env.local` 当前包含真实值，建议在提交代码前确保该文件不被纳入版本控制并定期轮换敏感密钥

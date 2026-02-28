@@ -84,4 +84,48 @@ describe("Patient API", () => {
     expect(json.error).toContain("姓名不能为空");
     expect(mockDb.patient.create).not.toHaveBeenCalled();
   });
+
+  it("POST /api/patients 创建成功", async () => {
+    const now = new Date();
+    mockDb.patient.create.mockResolvedValue({
+      id: 2,
+      name: "李四",
+      age: 26,
+      gender: "female",
+      phone: "13900001111",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const request = new NextRequest("http://localhost/api/patients", {
+      method: "POST",
+      body: JSON.stringify({
+        name: "李四",
+        age: 26,
+        gender: "female",
+        phone: "13900001111",
+      }),
+      headers: {
+        "content-type": "application/json",
+      },
+    });
+
+    const response = await POST(request);
+    const json = (await response.json()) as {
+      success: boolean;
+      data?: { id: number; name: string };
+    };
+
+    expect(response.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.data?.name).toBe("李四");
+    expect(mockDb.patient.create).toHaveBeenCalledWith({
+      data: {
+        name: "李四",
+        age: 26,
+        gender: "female",
+        phone: "13900001111",
+      },
+    });
+  });
 });

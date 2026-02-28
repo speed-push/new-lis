@@ -47,8 +47,15 @@ function isToolPart(
 export function AIAssistantWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [hasOpenedOnce, setHasOpenedOnce] = useState(false);
   const writeToolCallsRef = useRef<Map<string, "patient" | "report">>(new Map());
   const dispatchedToolCallsRef = useRef<Set<string>>(new Set());
+  const QUICK_ACTIONS = [
+    "查询今日待检验单",
+    "新增患者",
+    "查看统计概览",
+    "搜索患者",
+  ] as const;
   const { messages, sendMessage, status, setMessages, error } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onToolCall: ({ toolCall }) => {
@@ -98,6 +105,12 @@ export function AIAssistantWidget() {
     await sendMessage({ text });
   };
 
+  const handleQuickAction = async (prompt: string) => {
+    if (isLoading) return;
+    setInput("");
+    await sendMessage({ text: prompt });
+  };
+
   const handleClear = () => {
     setMessages([]);
   };
@@ -109,7 +122,10 @@ export function AIAssistantWidget() {
           <Button
             type="button"
             size="icon"
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setOpen(true);
+              setHasOpenedOnce(true);
+            }}
             className="relative h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-[0_0_24px_rgba(59,130,246,0.55)] transition-transform hover:scale-105 hover:bg-primary/90"
             aria-label="打开 AI 助手"
           >
@@ -161,7 +177,12 @@ export function AIAssistantWidget() {
             <div className="space-y-3">
               {messages.length === 0 && (
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
-                  你好，我是 LIS 智能助手。你可以让我帮你查询患者、检验单，或执行新增与状态更新操作。
+                  <p>你好，我是 LIS 智能助手。可以帮你查询患者、检验单、统计数据并执行部分写操作。</p>
+                  {hasOpenedOnce && (
+                    <p className="mt-1 text-xs">
+                      可直接点击下方快捷指令快速开始，也可以自由输入问题。
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -246,6 +267,21 @@ export function AIAssistantWidget() {
           <div className="border-t p-3">
             <div className="mb-2 text-xs text-muted-foreground">
               支持：患者查询/新增、检验单查询/新增/状态更新
+            </div>
+            <div className="mb-2 flex flex-wrap gap-2">
+              {QUICK_ACTIONS.map((action) => (
+                <Button
+                  key={action}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isLoading}
+                  onClick={() => void handleQuickAction(action)}
+                  className="h-7 px-2 text-xs"
+                >
+                  {action}
+                </Button>
+              ))}
             </div>
             <div className="flex items-end gap-2">
               <Textarea

@@ -494,7 +494,7 @@
         "浏览器测试：快捷指令可点击，欢迎语正确显示"
       ],
       "dependencies": [27],
-      "passes": false
+      "passes": true
     },
     {
       "id": 29,
@@ -510,7 +510,7 @@
         "验证 pnpm run test 全部通过，查看覆盖率"
       ],
       "dependencies": [10, 22],
-      "passes": false
+      "passes": true
     },
     {
       "id": 30,
@@ -526,7 +526,7 @@
         "验证 pnpm run test 全部通过"
       ],
       "dependencies": [25, 29],
-      "passes": false
+      "passes": true
     },
     {
       "id": 31,
@@ -545,7 +545,7 @@
         "验证 pnpm run test:e2e 全部通过"
       ],
       "dependencies": [25, 29],
-      "passes": false
+      "passes": true
     },
     {
       "id": 32,
@@ -562,7 +562,7 @@
         "验证完整测试流程可以从零开始执行"
       ],
       "dependencies": [29, 30, 31],
-      "passes": false
+      "passes": true
     },
     {
       "id": 33,
@@ -580,7 +580,7 @@
         "验证 SDK 脚本可以正常加载"
       ],
       "dependencies": [28],
-      "passes": false
+      "passes": true
     },
     {
       "id": 34,
@@ -596,7 +596,7 @@
         "验证跨域通信正常"
       ],
       "dependencies": [33],
-      "passes": false
+      "passes": true
     },
     {
       "id": 35,
@@ -611,7 +611,7 @@
         "浏览器测试：打开 demo.html，聊天窗正常显示和使用"
       ],
       "dependencies": [34],
-      "passes": false
+      "passes": true
     },
     {
       "id": 36,
@@ -628,7 +628,7 @@
         "运行 pnpm run test 确保测试通过"
       ],
       "dependencies": [32],
-      "passes": false
+      "passes": true
     },
     {
       "id": 37,

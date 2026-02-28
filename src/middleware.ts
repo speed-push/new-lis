@@ -14,6 +14,25 @@ function hasPrefix(pathname: string, prefixes: string[]) {
 export default async function middleware(request: NextRequest) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
+  const response = NextResponse.next();
+
+  if (pathname.startsWith("/embed/")) {
+    const allowOrigins = (process.env.ALLOWED_EMBED_ORIGINS ?? "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const requestOrigin = request.headers.get("origin");
+    const allowOrigin =
+      requestOrigin && allowOrigins.includes(requestOrigin) ? requestOrigin : "";
+
+    if (allowOrigin) {
+      response.headers.set("Access-Control-Allow-Origin", allowOrigin);
+      response.headers.set("Vary", "Origin");
+      response.headers.set("Access-Control-Allow-Credentials", "true");
+    }
+  }
+
   const token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
@@ -41,7 +60,7 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", nextUrl));
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
